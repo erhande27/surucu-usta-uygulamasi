@@ -18,6 +18,12 @@ const SISTEM_TALIMATI =
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+
+    // Sayfa isteklerini (index.html vb.) statik dosyalardan sun
+    if ((request.method === "GET" || request.method === "HEAD") && env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+
     if (request.method !== "POST") return json({ hata: "Sadece POST" }, 405);
 
     try {
