@@ -375,4 +375,174 @@
       let sanzimanYagi = "Şanzıman Yağı: Manuel, otomatik (ATF/CVT/DCT) veya ağır vasıta şanzıman/diferansiyel/retarder yağ tipi ve seviyesi üretici kataloğuna göre kontrol edilmelidir.";
       let frenYagi = "Fren Hidroliği: Genellikle DOT 4 (veya üretici onaylı DOT 4 LV / DOT 5.1) kullanılır; nem çekme özelliği nedeniyle belirli periyotlarda ölçüm ve değişim önerilir.";
 
-      let antifriz = "Antifriz Rehberi (Renk, Derece ve Zamanlama): Antifriz rengi tek başına formül garantisi vermez; üretici tipine (OAT/Organik kırmızı-turuncu-pembe, HOAT/Hibrit mavi-yeşil-sarı veya elektrikli/ağır vasıta özel sıvıları) uygun ürün seçilmelidir. Genelde %50 antifriz + %50 saf su karışımı donmaya karşı yaklaşık -35°C / -37°C civarı koruma 
+           let antifriz = "Antifriz Rehberi (Renk, Derece ve Zamanlama): Antifriz rengi tek başına formül garantisi vermez; üretici tipine (OAT/Organik kırmızı-turuncu-pembe, HOAT/Hibrit mavi-yeşil-sarı veya elektrikli/ağır vasıta özel sıvıları) uygun ürün seçilmelidir. Genelde %50 antifriz + %50 saf su karışımı donmaya karşı yaklaşık -35°C / -37°C civarı koruma ve kaynama noktası yükseltmesi sağlar; iklim soğuksa oran/derece kontrol edilmeli ve genelde 2–5 yılda bir (veya üretici süresinde) yenilenmelidir.";
+      if (!Number.isNaN(derece) && derece !== 0) {
+        if (derece <= -15) antifriz += " Mevcut ortam derecesi (" + derece + "°C) düşük: Donma derecesi ve karışım yoğunluğu kış öncesi mutlaka ölçülmelidir.";
+        else if (derece >= 35) antifriz += " Mevcut ortam derecesi (" + derece + "°C) yüksek: Soğutma devri, radyatör/fan ve kaynama/basınç dayanımı kontrol edilmelidir.";
+      }
+
+      let lastikEbat = "Teker / Lastik Ebatı: Kapı direği, yakıt kapağı veya ruhsat/COC etiketindeki fabrika ebatı esas alınmalıdır (ör. bineklerde 185/65 R15, 195/65 R15, 205/55 R16 vb.; ticari/ağır vasıtada 295/80 R22.5, 315/70 R22.5, 385/65 R22.5 veya aracın kendi ebatı).";
+      let jantBilgi = "Jant Bilgisi: Çap (inç), genişlik (J), bijon sayısı/aralığı (PCD), merkez göbeği (CB) ve ofset (ET) değerleri araca tam uyumlu olmalıdır; ağır vasıtada çelik veya alüminyum jant somun torku kontrol edilmelidir.";
+      let yukKapasite = "Azami Yük / Taşıma Kapasitesi: Ruhsattaki Azami Yüklü Ağırlık (AYA), yüksüz ağırlık, dingil kapasiteleri ve çekici/dorse katar/dingil sınırları aşılmamalıdır (yük kapasitesi = azami izin verilen ağırlık - araç ve sürücü/yakıt/ekipman ağırlığı).";
+
+      if (sinif === "Dorse") {
+        lastikEbat = "Dorse Lastik Ebatı: Dorse tipine göre (ör. tenteli/frigo/damper/lowbed) ruhsat/etiketteki ebat (genelde 385/65 R22.5 veya ilgili ebat) ve diş derinliği/basıncı esas alınmalıdır.";
+        yukKapasite = "Dorse Yük Kapasitesi: Dorse azami yüklü ağırlığı, dingil başına düşen yük ve çekici katar sınırları birlikte hesaplanarak yükleme yapılmalıdır.";
+      }
+
+      return [
+        "• " + motorYagi,
+        "• " + sanzimanYagi,
+        "• " + frenYagi,
+        "• " + antifriz,
+        "• " + lastikEbat,
+        "• " + jantBilgi,
+        "• " + yukKapasite
+      ];
+    }
+
+    function aboneBildirimleriUret(sinif, yakit, derece, aboneMod) {
+      const ay = new Date().getMonth() + 1;
+      const kanuni = [];
+      const bakim = [];
+
+      if (ay >= 11 || ay <= 3) {
+        kanuni.push("Kış Lastiği & Kış Hazırlığı Bildirimi: Kış döneminde kış lastiği zorunluluğu, cam suyu antifrizi, akü voltajı ve donma derecesi kontrol edilmelidir.");
+      } else if (ay >= 6 && ay <= 8) {
+        bakim.push("Yaz Sıcaklığı & Uzun Yol Bildirimi: Yüksek sıcaklıkta lastik basıncı, soğutma suyu/hararet, klima ve fren/sıvı seviyeleri düzenli kontrol edilmelidir.");
+      } else {
+        bakim.push("Mevsim Geçişi Bildirimi: Mevsim geçişinde silecek/far/aydınlatma, lastik diş/basınç ve filtre/sıvı kontrolleri gözden geçirilmelidir.");
+      }
+
+      kanuni.push("Araç Donanım & Evrak Bildirimi: İlk yardım çantası, reflektör, yangın söndürücü, araç muayenesi, sigorta ve ticari/ağır vasıta ise yetki/sürücü belgeleri (SRC, psikoteknik, takograf vb.) güncel tutulmalıdır.");
+
+      if (icerir(sinif.toLowerCase(), ["kamyon", "tır", "çekici", "otobüs", "dorse"])) {
+        kanuni.push("Ticari / Ağır Vasıta Bildirimi: Yük/dingil sınırları, havalı fren/EBS/dorse bağlantıları ve çalışma/dinlenme süreleri mevzuatına uygun hareket edilmelidir.");
+      }
+
+      bakim.push("Periyodik Sıvı & Filtre Bildirimi: Motor yağı, şanzıman yağı, fren hidroliği ve antifriz durumu km/yıl ve soğuk/sıcak iklim koşullarına göre takip edilmelidir.");
+      if (!Number.isNaN(derece) && derece !== 0) {
+        bakim.push("Sıcaklık Uyarısı (" + derece + "°C): Ortam sıcaklığına göre lastik basıncı, akü performansı ve soğutma sıvısı koruma derecesi kontrol edilmelidir.");
+      }
+
+      if (aboneMod === "kanuni") return kanuni;
+      if (aboneMod === "bakim") return bakim;
+      return kanuni.concat(bakim);
+    }
+
+    function tamAnalizCalistir() {
+      const sinif = document.getElementById("aracSinif").value;
+      const modelHam = document.getElementById("aracModel").value.trim();
+      const model = modelHam || "Model belirtilmedi";
+      const modelKucuk = modelHam.toLowerCase();
+      const yil = Number(document.getElementById("aracYil").value);
+      const yakit = document.getElementById("yakitTipi").value;
+      const derece = Number(document.getElementById("ortamDerece").value);
+      const aboneMod = document.getElementById("aboneMod").value;
+
+      if (!yil || yil < 2000 || yil > 2026) {
+        alert("Lütfen 2000 ile 2026 arasında bir model yılı gir.");
+        return;
+      }
+
+      const kosul = document.getElementById("arizaKosul").value;
+      const sure = document.getElementById("arizaSure").value;
+      const kodAlani = document.getElementById("arizaKod").value.trim();
+      const seciliLambalar = Array.from(document.querySelectorAll("#lambaListesi input:checked")).map(el => el.value);
+
+      const notMetni = aktifSekme === "kaporta"
+        ? (document.getElementById("kaportaBolge").value.trim() + " " + document.getElementById("kaportaHassasiyet").value + " " + document.getElementById("kaportaNot").value.trim()).trim()
+        : document.getElementById("arizaNot").value.trim();
+
+      const birlesikKucuk = (notMetni + " " + modelKucuk + " " + sinif).toLowerCase();
+      const guvenlik = guvenlikSeviyesiBelirle(sinif, kosul, birlesikKucuk, seciliLambalar);
+      const celiskiler = celiskiKontrolEt(sinif, yakit, birlesikKucuk);
+      const kodSatirlari = kodlariCozumle(kodAlani, notMetni);
+      const { ihtimaller, yapilacaklar } = belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar);
+      const lambaSatirlari = lambaAnaliziUret(seciliLambalar, yakit);
+      const markaSatirlari = markaVeSinifNotuUret(modelKucuk, sinif, yakit, yil);
+      const rehberSatirlari = teknikRehberUret(sinif, modelKucuk, yil, yakit, derece);
+      const bildirimSatirlari = aboneBildirimleriUret(sinif, yakit, derece, aboneMod);
+      const dosyalar = dosyaAdlariniAl();
+
+      const band = document.getElementById("guvenlikBand");
+      band.classList.remove("gizli");
+      band.className = guvenlik.kritik ? "uyari-kritik" : "not-kutu";
+      band.innerHTML = "<strong>" + guvenlik.baslik + ":</strong> " + guvenlik.metin;
+
+      let rapor = "ARAÇ: " + yil + " " + model + " (" + sinif + " | " + yakit + ")\n";
+      rapor += "DURUM: " + kosul + " | Süre: " + sure;
+      if (!Number.isNaN(derece) && document.getElementById("ortamDerece").value !== "") rapor += " | Ortam: " + derece + "°C";
+      if (kodAlani) rapor += " | Kod: " + kodAlani.toUpperCase();
+      if (notMetni) rapor += " | Not: " + notMetni;
+      if (dosyalar.length > 0) rapor += " | Dosyalar: " + dosyalar.join(", ");
+
+      if (celiskiler.length > 0) {
+        rapor += "\n\nGİRDİ KONTROLÜ:\n• " + celiskiler.join("\n• ");
+      }
+
+      rapor += "\n\nOLASI NEDENLER:\n" + ihtimaller.join("\n");
+
+      if (kodSatirlari.length > 0) rapor += "\n\nOBD / ARIZA KODU ANALİZİ:\n" + kodSatirlari.join("\n");
+      if (lambaSatirlari.length > 0) rapor += "\n\nGÖSTERGE LAMBASI ANALİZİ:\n" + lambaSatirlari.join("\n");
+      if (markaSatirlari.length > 0) rapor += "\n\nMARKA / SINIF / YAŞ BAĞLAMI:\n" + markaSatirlari.join("\n");
+
+      rapor += "\n\nYAPILMASI GEREKENLER:\n" + yapilacaklar.map(y => "• " + y).join("\n");
+      if (yakit === "Hibrit" || yakit === "Elektrikli") {
+        rapor += "\n• Yüksek voltaj ve batarya/elektronik hatlarına yetkisiz müdahale etme, uzman servise başvur.";
+      }
+
+      rapor += "\n\nYAĞ, ANTİFRİZ, LASTİK, JANT & YÜK REHBERİ:\n" + rehberSatirlari.join("\n");
+
+      sonRaporMetni = rapor;
+      document.getElementById("sonucKutu").classList.remove("gizli");
+      document.getElementById("sonucYazi").textContent = rapor;
+
+      const bKutu = document.getElementById("bildirimKutu");
+      const bListe = document.getElementById("bildirimListe");
+      bKutu.classList.remove("gizli");
+      bListe.innerHTML = bildirimSatirlari.map(b => "<div class='bildirim-kart'>" + b + "</div>").join("");
+
+      document.getElementById("ustaKutu").classList.remove("gizli");
+      ustalariBas();
+    }
+
+    function raporuKopyala() {
+      if (!sonRaporMetni) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(sonRaporMetni).then(() => alert("Rapor panoya kopyalandı."));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = sonRaporMetni;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        alert("Rapor panoya kopyalandı.");
+      }
+    }
+
+    function whatsappGonder(wpNumara) {
+      const mesaj = encodeURIComponent(sonRaporMetni || "Araç teknik analiz talebi");
+      window.open("https://wa.me/" + wpNumara + "?text=" + mesaj, "_blank");
+    }
+
+    function ustalariBas() {
+      const alan = document.getElementById("ustaListe");
+      alan.innerHTML = "";
+      USTA_LISTESI.forEach(u => {
+        const kart = document.createElement("div");
+        kart.className = "usta-kart";
+        kart.innerHTML =
+          "<strong>" + u.ad + "</strong>" +
+          "<div class='buton-ikili'>" +
+            "<button type='button' class='btn-ara' onclick=\"window.location.href='tel:" + u.tel + "'\">Usta ile Görüş</button>" +
+            "<button type='button' class='btn-whatsapp' onclick=\"whatsappGonder('" + u.wp + "')\">WhatsApp'a Gönder</button>" +
+          "</div>";
+        alan.appendChild(kart);
+      });
+    }
+  </script>
+</body>
+</html>
+ 
