@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sürücü & Usta Uygulaması</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 680px;
+      margin: 20px auto;
+      padding: 0 14px;
+      background: #f4f6f9;
+      color: #1e293b;
+    }
+    .kutu {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+    button {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: bold;
+      border: none;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+    .sekme-satiri {
+      display: flex;
+      gap: 8px;
+    }
+    .sekme-satiri button {
+      margin-top: 0;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .sekme-satiri button.aktif {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .not-kutu {
+      background: #f0f9ff;
+      border-left: 4px solid #0284c7;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .usta-kart {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .buton-ikili {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-ara {
+      background: #15803d;
+      margin-top: 0;
+    }
+    .btn-gonder {
+      background: #1d4ed8;
+      margin-top: 0;
+    }
+    .gizli {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="kutu">
+    <h2>1. Araç Bilgileri (2000–2026)</h2>
+
+    <label>Marka / Model</label>
+    <input id="aracModel" type="text" placeholder="Örn: Toyota Corolla veya Renault T" />
+
+    <label>Model Yılı (2000–2026)</label>
+    <input id="aracYil" type="number" min="2000" max="2026" value="2022" />
+
+    <label>Yakıt / Aktarma Tipi</label>
+    <select id="yakitTipi">
+      <option>Benzin</option>
+      <option>Dizel</option>
+      <option>LPG</option>
+      <option>Hibrit</option>
+      <option>Elektrikli</option>
+    </select>
+  </div>
+
+  <div class="kutu">
+    <h2>2. Konu Seçimi</h2>
+    <div class="sekme-satiri">
+      <button id="btnAriza" type="button" class="aktif" onclick="sekmeDegistir('ariza')">Arıza & Ses</button>
+      <button id="btnKaporta" type="button" onclick="sekmeDegistir('kaporta')">Kaporta & Hasar</button>
+    </div>
+
+    <div id="bolumAriza">
+      <label>Ne Zaman Oluyor?</label>
+      <select id="arizaKosul">
+        <option>Rölantide</option>
+        <option>Seyir halinde</option>
+        <option>Kasis / bozuk yolda</option>
+        <option>Yükte / hızlanırken</option>
+        <option>Frende / şarj veya sürüş sırasında</option>
+      </select>
+
+      <label>Ne Zamandan Beri Var?</label>
+      <select id="arizaSure">
+        <option>Bugün başladı</option>
+        <option>Birkaç gündür var</option>
+        <option>Uzun süredir var, arttı</option>
+      </select>
+
+      <label>Ses / Fotoğraf / Kısa Video Seç</label>
+      <input type="file" accept="audio/*,image/*,video/*" multiple />
+
+      <label>Kısa Not</label>
+      <textarea id="arizaNot" rows="2" placeholder="Duyduğun sesi veya durumu kısaca yaz..."></textarea>
+    </div>
+
+    <div id="bolumKaporta" class="gizli">
+      <label>Hasar Bölgesi ve Türü</label>
+      <input id="kaportaBolge" type="text" placeholder="Örn: Sağ ön çamurluk sürtme / Arka kapı göçük" />
+
+      <label>Hassasiyet Beklentisi</label>
+      <select id="kaportaHassasiyet">
+        <option>Boya tonu ve hiza çok hassas</option>
+        <option>Düzeltmeyle kurtarılırsa değişmesin</option>
+        <option>Uygun maliyet öncelikli</option>
+      </select>
+
+      <div class="not-kutu">
+        <strong>İpucu:</strong> Göçük ve sürtme izlerini karanlıkta değil, <strong>aydınlık ortamda ve hafif açılı</strong> çek. Kesin boya/macun veya darbe tespiti için ölçüm cihazı ve usta kontrolü gerekir.
+      </div>
+
+      <label>Fotoğraf / Video Seç</label>
+      <input type="file" accept="image/*,video/*" multiple />
+
+      <label>Ek Not</label>
+      <textarea id="kaportaNot" rows="2" placeholder="Varsa ek detay yaz..."></textarea>
+    </div>
+
+    <button type="button" onclick="degerlendir()">Ön Değerlendirme ve Ustaları Göster</button>
+  </div>
+
+  <div id="sonucKutu" class="kutu gizli">
+    <h3>3. Ön Değerlendirme ve Risk Notu</h3>
+    <div id="sonucYazi" style="white-space: pre-line;"></div>
+  </div>
+
+  <div id="ustaKutu" class="kutu gizli">
+    <h3>4. Ustalar</h3>
+    <div id="ustaListe"></div>
+  </div>
+
+  <script>
+    let aktifSekme = "ariza";
+
+    function sekmeDegistir(sekme) {
+      aktifSekme = sekme;
+      document.getElementById("btnAriza").classList.toggle("aktif", sekme === "ariza");
+      document.getElementById("btnKaporta").classList.toggle("aktif", sekme === "kaporta");
+      document.getElementById("bolumAriza").classList.toggle("gizli", sekme !== "ariza");
+      document.getElementById("bolumKaporta").classList.toggle("gizli", sekme !== "kaporta");
+    }
+
+    function degerlendir() {
+      const model = document.getElementById("aracModel").value.trim() || "Araç belirtilmedi";
+      const yil = Number(document.getElementById("aracYil").value);
+      const yakit = document.getElementById("yakitTipi").value;
+
+      if (!yil || yil < 2000 || yil > 2026) {
+        alert("Lütfen 2000 ile 2026 arasında bir model yılı gir.");
+        return;
+      }
+
+      const notMetni = aktifSekme === "ariza"
+        ? document.getElementById("arizaNot").value.trim()
+        : document.getElementById("kaportaNot").value.trim();
+
+      let mesaj = "Araç: " + yil + " " + model + " (" + yakit + ")\n\n";
+
+      if (!notMetni) {
+        mesaj += "Eksik bilgi nedeniyle seni yanıltacak kesin bir teşhis veya fiyat vermek istemiyorum. ";
+        mesaj += "Acelen varsa 'Usta ile Görüş', dönüş beklemek istersen 'Ustaya Gönder' butonunu kullanabilirsin.\n";
+      } else {
+        mesaj += "Girilen nota göre ön fikir oluştu; ancak kesin tespit için fiziksel kontrol şarttır.\n";
+      }
+
+      if (yakit === "Hibrit" || yakit === "Elektrikli") {
+        mesaj += "Not: Hibrit/Elektrikli araçlarda yüksek voltaj, batarya ve elektronik sistemlere rastgele müdahale edilmemeli, yetkili/uzman ustaya danışılmalıdır.\n";
+      }
+
+      mesaj += "Risk notu: İhmal edilen ses, sürtme veya hiza bozuklukları zamanla bağlı parçalara zarar verebilir veya sürüş güvenliğini etkileyebilir.";
+
+      document.getElementById("sonucKutu").classList.remove("gizli");
+      document.getElementById("sonucYazi").textContent = mesaj;
+
+      document.getElementById("ustaKutu").classList.remove("gizli");
+      ustalariBas();
+    }
+
+    function ustalariBas() {
+      const ustalar = [
+        { ad: "Usta Mehmet — Mekanik & Ses", tel: "05000000001" },
+        { ad: "Usta Hakan — Kaporta & Göçük", tel: "05000000002" },
+        { ad: "Usta Emre — Hibrit / Elektrikli & Elektronik", tel: "05000000003" }
+      ];
+
+      const alan = document.getElementById("ustaListe");
+      alan.innerHTML = "";
+
+      ustalar.forEach(u => {
+        const kart = document.createElement("div");
+        kart.className = "usta-kart";
+        kart.innerHTML =
+          "<strong>" + u.ad + "</strong>" +
+          "<div class='buton-ikili'>" +
+            "<button type='button' class='btn-ara' onclick=\"window.location.href='tel:" + u.tel + "'\">Usta ile Görüş</button>" +
+            "<button type='button' class='btn-gonder' onclick=\"alert('Talep " + u.ad + " ekranına gönderildi.')\">Ustaya Gönder</button>" +
+          "</div>";
+        alan.appendChild(kart);
+      });
+    }
+  </script>
+
+</body>
+</html>
