@@ -493,4 +493,271 @@ function lambaAnaliziUret(seciliLambalar, yakit) {
   seciliLambalar.forEach(kod => {
     if (kod === "motor_ariza") satirlar.push("• Motor Arıza: Oksijen sensörü, ateşleme, MAF/MAP, EGR/boğaz kirliği veya yakıt/LPG karışımı." + (yakit.includes("LPG") ? " LPG'de karışım/ateşleme sık tetikler." : "") + " Yapılacak: OBD kodu okut.");
     if (kod === "aku_sarj") satirlar.push("• Akü / Şarj: Alternatör, kayış, akü/kutup/şase. Yapılacak: Şarj voltajı ölçtür.");
-    if (kod === "yag_basinci") satirlar.push("• Yağ Basıncı: Kritik! Ya
+    if (kod === "yag_basinci") satirlar.push("• Yağ Basıncı: Kritik! Yağ eksikliği, pompa, müşür. Yapılacak: Güvenli yerde durup yağ kontrol.");
+    if (kod === "hararet_su") satirlar.push("• Hararet / Su: Antifriz kaçağı, termostat, fan/devirdaim. Yapılacak: Dur, motor soğumadan kapak açma.");
+    if (kod === "abs_esp_ebs") satirlar.push("• ABS / ESP / EBS: Teker hız sensörü, kablo/halka veya EBS/fren/dorse hattı. Yapılacak: Fren tutuşunu test et, arıza kaydına baktır.");
+    if (kod === "fren_balata") satirlar.push("• Fren / Balata: Hidrolik azalması/kaçağı veya balata müşürü. Yapılacak: Hidrolik+balata kontrol.");
+    if (kod === "airbag") satirlar.push("• Airbag: Koltuk altı soket, direksiyon zembereği, sensör devresi. Yapılacak: Kod okut, soket kontrol.");
+    if (kod === "direksiyon_eps") satirlar.push("• Direksiyon / EPS: EPS motor/sensör, akü voltajı, tork/açı sensörü. Yapılacak: EPS kaydı kontrol.");
+    if (kod === "dizel_dpf_kizdirma") satirlar.push("• Kızdırma / DPF: Kızdırma bujisi/rölesi veya DPF doluluğu. Yapılacak: DPF rejenerasyon ve kod kontrol.");
+    if (kod === "lpg_yakit") satirlar.push("• LPG / Yakıt: Tank/kesici/basınç/ısı sensörü veya pompa/enjektör/seviye. Yapılacak: Benzin-LPG geçişi test.");
+    if (kod === "hava_fren_dorse") satirlar.push("• Hava / Fren / Dorse: Hava kaçağı/basınç düşüşü, çekici-dorse hatları, valf/körük. Yapılacak: Hava basıncı ve bağlantılar.");
+  });
+  return satirlar;
+}
+
+function belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar) {
+  const k = (notMetni + " " + modelKucuk + " " + sinif).toLowerCase();
+  const ihtimaller = [];
+  const yapilacaklar = [];
+
+  if (icerir(k, ["teker","cızırtı","cizirti","sürtme","surtme","balata","disk","fren","kaliper"]) || kosul.includes("Frende")) { ihtimaller.push("• Teker/Fren Cızırtı: Balata sac tırnağı, toz kalkanı, kaliper sıkışması veya davlumbaz teması."); yapilacaklar.push("Frene basınca ses değişiyor mu? Balata, disk, toz sacı ve davlumbaz kontrol."); }
+  if (icerir(k, ["uğultu","ugultu","vınlama","vinlama","rulman","lastik","balans","rot"])) { ihtimaller.push("• Rulman/Lastik/Balans: Hıza bağlı uğultu → rulman, lastik diş kademesi veya balans."); yapilacaklar.push("Lastik basınç/diş aşınması, rulman ve rot-balans kontrol."); }
+  if (icerir(k, ["tak","tık","tik","lok","ön takım","on takim","alt takım","alt takim","direksiyon","amortisör","amortisor","rotil","salıncak","salincak","z rot","boşluk","bosluk"]) || kosul.includes("Kasis")) { ihtimaller.push("• Alt Takım/Direksiyon: Kasis/tak/tık → Z rot, rotil, salıncak burcu, amortisör/takoz veya direksiyon boşluğu."); yapilacaklar.push("Liftte burç, rotil, Z rot, amortisör ve direksiyon boşluğu kontrol."); }
+  if (icerir(k, ["motor","rölanti","rolanti","tekle","çekiş","cekis","gaz","devir","stop","duman","egzoz","lpg","benzin","dizel","enjektör","enjektor","turbo"]) || kosul.includes("Rölantide") || kosul.includes("Yükte") || kosul.includes("Çalışmıyorken")) { ihtimaller.push("• Motor/Rölanti/Çekiş: Buji/bobin, emme kaçağı, boğaz/sensör/EGR, yakıt/LPG basıncı-enjektör veya turbo/egzoz."); yapilacaklar.push("Benzin-LPG ve rölanti-yük farkını not al; OBD tarama + yakıt/ateşleme/kaçak kontrol."); }
+  if (icerir(k, ["klima","soğut","sogut","kalorifer","ısıt","isit","kompresör","kompresor","fan","üfle","ufle"])) { ihtimaller.push("• Klima/Kalorifer: Soğutmama → gaz kaçağı/eksik, kompresör, fan/polen; ısıtmama → petek, termostat, su devri."); yapilacaklar.push("Kompresör devreye giriyor mu, üfleme nasıl? Gaz/kaçak veya petek/termostat kontrol."); }
+  if (icerir(k, ["akü","aku","şarj","sarj","marş","mars","elektrik","lamba","arıza ışığı","ariza isigi","ikaz","sigorta","sensör","sensor","far","cam"])) { ihtimaller.push("• Elektrik/Akü/Şarj: Akü ömrü/kutup/şase, alternatör, sigorta/röle, sensör veya tesisat/modül."); yapilacaklar.push("Akü/şarj voltajı ölçtür, ilgili sistem için arıza kodu okut."); }
+  if (icerir(k, ["yağ","yag","su","antifriz","kaçak","kacak","damla","sızıntı","sizinti","hararet","radyatör","radyator","hortum"])) { ihtimaller.push("• Sıvı Kaçağı/Hararet: Hortum, kelepçe, radyatör, conta, keçe veya pompa sızdırması; hararet → soğutma devri."); yapilacaklar.push("Soğuk motorda yağ ve su seviyesi + kaçak izi kontrol; hararet yükselirse durdur."); }
+  if (icerir(k, ["kamyon","kamyonet","tır","tir","çekici","cekici","otobüs","otobus","dorse","hava","kompresör","ebs","abs","şanzıman","sanziman","retarder","dingil","körük","koruk"])) { ihtimaller.push("• Ağır Vasıta/Dorse: Hava kaçağı/basınç düşüşü, körük/valf/hat, EBS/ABS/fren/dorse veya şanzıman/retarder."); yapilacaklar.push("Hava basıncı, kaçak sesi, dorse/şanzıman uyarısı kontrol; fren/hava riskinde aracı güvene al."); }
+  if (icerir(k, ["kaporta","göçük","gocuk","sürtme","surtme","boya","çamurluk","camurluk","kapı","kapi","tampon","panel","hasar"])) { ihtimaller.push("• Kaporta/Boya/Göçük: Yüzeysel sıyrık, sac/panel göçüğü, macun/boya kalınlığı veya hiza kayması."); yapilacaklar.push("Aydınlık ortamda açılı fotoğraf/video; boya/hiza için usta kontrolü."); }
+  if (ihtimaller.length === 0) { const ozet = notMetni ? "'" + notMetni + "'" : "'" + kosul + "'"; ihtimaller.push("• Mekanik/Hareketli Aksam (" + ozet + "): Sürtme, boşluk, aşınma veya gevşek bağlantı."); ihtimaller.push("• Elektrik/Sensör/Akışkan: Temassızlık, sıvı/basınç/karışım sapması veya yıpranma."); yapilacaklar.push("Belirtiyi netleştir; görsel/fiziki kontrol ve arıza kodu taraması."); }
+  if (seciliLambalar.length > 0 && !seciliLambalar.includes("lamba_yok") && yapilacaklar.length === 0) yapilacaklar.push("Yanan lambaya göre önce güvenlik ve sıvı/şarj/fren durumu, ardından arıza kodu okut.");
+  
+  return { ihtimaller, yapilacaklar };
+}
+
+async function yapayZekaCagir(kullaniciMetni) {
+  const workerAdres = "https://surucu-usta-uygulamasi.erhandemirci-1984.workers.dev"; 
+  
+  try {
+    const yanit = await fetch(workerAdres, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ metin: kullaniciMetni })
+    });
+    const veri = await yanit.json();
+    return veri.cevap || "Yapay zeka şu an yanıt veremiyor.";
+  } catch (hata) {
+    return "Yapay zeka bağlantı hatası. Lütfen internetinizi kontrol edin.";
+  }
+}
+
+function gunlukKotaKontrol() {
+  const bugun = new Date().toDateString();
+  const sonKullanim = localStorage.getItem("sonSorguTarihi");
+  const kullanildi = localStorage.getItem("gunlukKullanildi") === "evet";
+  if (sonKullanim === bugun && kullanildi) return false;
+  return true;
+}
+
+function kotayiIsaretle() {
+  localStorage.setItem("sonSorguTarihi", new Date().toDateString());
+  localStorage.setItem("gunlukKullanildi", "evet");
+}
+
+async function degerlendir() {
+  if (!gunlukKotaKontrol()) {
+    alert("Günlük ücretsiz yapay zeka sorgu hakkınız doldu.\n\nSınırsız detaylı analiz için Premium'a geçebilirsiniz.");
+    return;
+  }
+
+  const sinif = document.getElementById("aracSinif").value;
+  const modelHam = document.getElementById("aracModel").value.trim();
+  const model = modelHam || "Model belirtilmedi";
+  const modelKucuk = modelHam.toLowerCase();
+  const yil = Number(document.getElementById("aracYil").value);
+  const yakit = document.getElementById("yakitTipi").value;
+  const yakitKucuk = yakit.toLowerCase();
+  const sicaklikStr = document.getElementById("ortamSicaklik").value.trim().replace(",", ".").replace(/\u2212/g, "-");
+  const sicaklik = parseFloat(sicaklikStr);
+  const kodYok = document.getElementById("kodYok").checked;
+  const kodAlani = kodYok ? "" : document.getElementById("arizaKod").value.trim();
+
+  if (!yil || yil < 2000 || yil > 2026) { alert("Lütfen 2000 ile 2026 arasında bir model yılı gir."); return; }
+  if (aktifSekme === "ariza" && !kodYok && !kodAlani && !document.getElementById("arizaNot").value.trim()) { alert("En az bir arıza kodu veya kısa not girmelisin."); return; }
+
+  const kosul = document.getElementById("arizaKosul").value;
+  const sure = document.getElementById("arizaSure").value;
+  const seciliLambalar = Array.from(document.querySelectorAll("#lambaListesi input:checked")).map(el => el.value);
+
+  let notMetni;
+  if (aktifSekme === "ariza") {
+    notMetni = document.getElementById("arizaNot").value.trim();
+  } else {
+    const bolge = document.getElementById("kaportaBolge").value.trim();
+    const ekNot = document.getElementById("kaportaNot").value.trim();
+    const hassasiyet = document.getElementById("kaportaHassasiyet").value;
+    notMetni = [bolge, ekNot, hassasiyet ? "Hassasiyet: " + hassasiyet : ""].filter(Boolean).join(" | ");
+  }
+
+  const { satirlar: kodSatirlari, olasiliklar } = kodlariCozumle(kodAlani, notMetni);
+  const { ihtimaller, yapilacaklar } = belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar);
+  const lambaSatirlari = lambaAnaliziUret(seciliLambalar, yakit);
+  const markaSatirlari = markaVeSinifNotuUret(modelKucuk, sinif, yakit, yil, sicaklik);
+  const kronikler = kronikArizaBul(modelKucuk, yakitKucuk);
+
+  const kodListesi = kodSatirlari.map(s => s.split(":")[0].replace("• ", "").trim());
+  const { seviye, mesaj } = aciliyetHesapla(seciliLambalar, kodListesi, notMetni, kosul);
+
+  const band = document.getElementById("aciliyetBand");
+  band.innerHTML = "";
+  const div = document.createElement("div");
+  div.className = "aciliyet " + seviye;
+  const ikon = seviye === "stop" ? "🔴" : seviye === "dikkat" ? "🟡" : "🟢";
+  const etiket = seviye === "stop" ? "STOP" : seviye === "dikkat" ? "DİKKAT" : "DEVAM";
+  div.innerHTML = `<span class="ikon">${ikon}</span><span><b>${etiket}:</b> ${mesaj}</span>`;
+  band.appendChild(div);
+
+  let html = "";
+  html += `<h4>ARAÇ</h4><div>${yil} ${model}`;
+  const meta = [];
+  if (sinif) meta.push(sinif);
+  if (yakit) meta.push(yakit);
+  if (!isNaN(sicaklik)) meta.push(sicaklik + "°C");
+  if (meta.length) html += ` (${meta.join(" | ")})`;
+  html += `</div>`;
+
+  const durum = [];
+  if (aktifSekme === "ariza") {
+    if (kosul) durum.push(kosul);
+    if (sure) durum.push("Süre: " + sure);
+    if (kodAlani) durum.push("Kod: " + kodAlani.toUpperCase());
+    if (kodYok) durum.push("Kod: okutulmadı/yok");
+  }
+  if (durum.length) html += `<h4>DURUM</h4><div>${durum.join(" | ")}</div>`;
+  if (notMetni) html += `<h4>NOT</h4><div>${notMetni}</div>`;
+
+  if (kronikler.length > 0) {
+    html += `<h4>⚠️ BU ARAÇTA SIK GÖRÜLEN KRONİK ARIZALAR</h4>`;
+    kronikler.forEach(k => { html += `<div class="kronik-kutu"><b>${k.sorun}</b><br><span style="font-size:12px;color:#7c2d12;">Çözüm: ${k.cozum}</span></div>`; });
+  }
+
+  html += `<h4>OLASI NEDENLER</h4><ul>`;
+  ihtimaller.forEach(i => { html += `<li>${i.replace(/^• /, "")}</li>`; });
+  html += `</ul>`;
+
+  if (olasiliklar.length > 0) {
+    html += `<h4>📊 OLASILIK SKORU (kod bazlı)</h4>`;
+    olasiliklar.forEach(o => {
+      html += `<div style="margin-bottom:8px;"><b>${o.kod}:</b><ul>`;
+      o.liste.forEach(x => { const sinif = x.p >= 35 ? "yuksek" : x.p >= 20 ? "orta" : "dusuk"; html += `<li>${x.ad} <span class="olasilik ${sinif}">%${x.p}</span></li>`; });
+      html += `</ul></div>`;
+    });
+  }
+
+  if (kodSatirlari.length > 0) {
+    html += `<h4>🔍 OBD / ARIZA KODU ANALİZİ</h4><ul>`;
+    kodSatirlari.forEach(s => {
+      const li = s.replace(/^• /, ""); const parts = li.split("\n");
+      html += `<li>${parts[0]}`;
+      for (let i = 1; i < parts.length; i++) html += `<br><span style="font-size:12px;color:#1e40af;">${parts[i].trim()}</span>`;
+      html += `</li>`;
+    });
+    html += `</ul>`;
+  }
+
+  if (lambaSatirlari.length > 0) {
+    html += `<h4>🚨 GÖSTERGE LAMBASI ANALİZİ</h4><ul>`;
+    lambaSatirlari.forEach(s => { html += `<li>${s.replace(/^• /, "")}</li>`; });
+    html += `</ul>`;
+  }
+
+  if (markaSatirlari.length > 0) {
+    html += `<h4>BAĞLAM (MARKA / SINIF / YAKIT / YAŞ / SICAKLIK)</h4><ul>`;
+    markaSatirlari.forEach(s => { html += `<li>${s}</li>`; });
+    html += `</ul>`;
+  }
+
+  html += `<h4>✅ YAPILMASI GEREKENLER</h4><ul>`;
+  yapilacaklar.forEach(y => { html += `<li>${y}</li>`; });
+  if (yakit === "Hibrit" || yakit === "Elektrikli") html += `<li>Yüksek voltaj/batarya hatlarına yetkisiz müdahale etme, uzman servise başvur.</li>`;
+  html += `</ul>`;
+
+  html += `<div class="deneyim-kutu"><b>ℹ️ Not:</b> Kural tabanlı ön teşhis tamamlandı. Aşağıda yapay zeka analizi hazırlanıyor...</div>`;
+  
+  html += `<div id="aiSonucKutu" class="ai-kutu"><div class="yukleniyor"></div> <b>Yapay Zeka Destekli Derin Analiz:</b> Lütfen bekleyin...</div>`;
+
+  document.getElementById("sonucYazi").innerHTML = html;
+  document.getElementById("sonucKutu").classList.remove("gizli");
+  document.getElementById("ustaKutu").classList.remove("gizli");
+  ustalariBas();
+  document.getElementById("sonucKutu").scrollIntoView({ behavior: "smooth", block: "start" });
+
+  kotayiIsaretle();
+
+  const aiSorusu = `Araç: ${yil} ${model} (${sinif}, ${yakit}), Sıcaklık: ${sicaklik}°C. Şikayet: ${notMetni}. Kodlar: ${kodAlani}. Lambalar: ${seciliLambalar.join(", ")}. Lütfen bu bilgilere dayanarak mekanik bir uzman gibi detaylı bir teşhis yap.`;
+  const aiCevap = await yapayZekaCagir(aiSorusu);
+  
+  const aiKutu = document.getElementById("aiSonucKutu");
+  if (aiKutu) {
+    aiKutu.innerHTML = `<b>🤖 Yapay Zeka Destekli Uzman Görüşü:</b><br><br>${aiCevap.replace(/\n/g, '<br>')}`;
+  }
+
+  let duz = `ARAÇ: ${yil} ${model} (${meta.join(" | ")})\nACİLİYET: ${etiket} — ${mesaj}\n`;
+  if (durum.length) duz += `DURUM: ${durum.join(" | ")}\n`;
+  if (notMetni) duz += `NOT: ${notMetni}\n`;
+  if (kronikler.length) { duz += `\nKRONİK ARIZALAR:\n`; kronikler.forEach(k => { duz += `• ${k.sorun}\n`; }); }
+  duz += `\nOLASI NEDENLER:\n${ihtimaller.join("\n")}\n`;
+  duz += `\nYAPILACAKLAR:\n${yapilacaklar.map(y => "• " + y).join("\n")}\n`;
+  duz += `\n🤖 YAPAY ZEKA GÖRÜŞÜ:\n${aiCevap}`;
+  sonAnalizMetni = duz;
+}
+
+function whatsappGonder(wpNumara) {
+  const metin = (sonAnalizMetni || "Araç arıza ön analiz talebi").slice(0, 1800);
+  window.open("https://wa.me/" + wpNumara + "?text=" + encodeURIComponent(metin), "_blank");
+}
+
+function ustalariBas() {
+  const alan = document.getElementById("ustaListe");
+  alan.innerHTML = "";
+  USTA_LISTESI.forEach(u => {
+    const kart = document.createElement("div");
+    kart.className = "usta-kart";
+    const ad = document.createElement("strong");
+    ad.textContent = u.ad;
+    const div = document.createElement("div");
+    div.className = "buton-ikili";
+    const b1 = document.createElement("button");
+    b1.type = "button"; b1.className = "btn-ara"; b1.textContent = "Usta ile Görüş";
+    b1.onclick = () => window.location.href = "tel:" + u.tel;
+    const b2 = document.createElement("button");
+    b2.type = "button"; b2.className = "btn-whatsapp"; b2.textContent = "WhatsApp'a Gönder";
+    b2.onclick = () => whatsappGonder(u.wp);
+    div.appendChild(b1); div.appendChild(b2);
+    kart.appendChild(ad); kart.appendChild(div);
+    alan.appendChild(kart);
+  });
+}
+
+function yeniSorgulama() {
+  document.getElementById("aracSinif").value = "";
+  document.getElementById("yakitTipi").value = "";
+  document.getElementById("arizaKosul").value = "";
+  document.getElementById("arizaSure").value = "";
+  document.getElementById("kaportaHassasiyet").value = "";
+  document.getElementById("aracYil").value = "";
+  document.getElementById("aracModel").value = "";
+  document.getElementById("ortamSicaklik").value = "";
+  document.getElementById("arizaKod").value = "";
+  document.getElementById("arizaNot").value = "";
+  document.getElementById("kaportaBolge").value = "";
+  document.getElementById("kaportaNot").value = "";
+  document.querySelectorAll("#lambaListesi input").forEach(c => c.checked = false);
+  document.getElementById("kodYok").checked = false;
+  kodYokDegistir();
+  document.getElementById("sonucKutu").classList.add("gizli");
+  document.getElementById("ustaKutu").classList.add("gizli");
+  document.getElementById("sonucYazi").innerHTML = "";
+  document.getElementById("aciliyetBand").innerHTML = "";
+  document.getElementById("ustaListe").innerHTML = "";
+  sonAnalizMetni = "";
+  document.getElementById("yagBilgi").innerHTML = '<span class="bos">Araç seçilince gösterilir</span>';
+  document.getElementById("antifrizBilgi").innerHTML = '<span class="bos">Araç seçilince gösterilir</span>';
+  document.getElementById("sicaklikUyari").innerHTML = "";
+  sekmeDegistir("ariza");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+</script>
+</body>
+</html>
