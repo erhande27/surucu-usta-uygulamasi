@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sürücü & Usta Uygulaması — Teknik Ön Analiz</title>
+  <title>Sürücü & Usta Uygulaması — Geniş Teknik Analiz</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      max-width: 760px;
+      max-width: 780px;
       margin: 20px auto;
       padding: 0 14px;
       background: #f1f5f9;
@@ -22,6 +22,16 @@
     }
     h2, h3 {
       margin-top: 0;
+    }
+    .satir-ikili {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .satir-ikili {
+        grid-template-columns: 1fr;
+      }
     }
     label {
       display: block;
@@ -114,14 +124,18 @@
       display: flex;
       gap: 8px;
       margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .buton-ikili button {
+      flex: 1;
+      min-width: 130px;
+      margin-top: 0;
     }
     .btn-ara {
       background: #15803d;
-      margin-top: 0;
     }
-    .btn-gonder {
-      background: #1d4ed8;
-      margin-top: 0;
+    .btn-whatsapp {
+      background: #16a34a;
     }
     .gizli {
       display: none;
@@ -131,48 +145,76 @@
 <body>
 
   <div class="kutu">
-    <h2>1. Araç Bilgileri (2000–2026)</h2>
+    <h2>1. Araç ve Sınıf Bilgileri (2000–2026)</h2>
 
-    <label>Marka / Model</label>
-    <input id="aracModel" type="text" placeholder="Örn: 2006 Opel Corsa, Fiat Egea, Renault T / Dorse" />
+    <div class="satir-ikili">
+      <div>
+        <label>Araç Sınıfı</label>
+        <select id="aracSinif">
+          <option>Otomobil</option>
+          <option>Kamyonet</option>
+          <option>Kamyon</option>
+          <option>Tır / Çekici</option>
+          <option>Otobüs</option>
+          <option>Dorse</option>
+        </select>
+      </div>
+      <div>
+        <label>Model Yılı (2000–2026)</label>
+        <input id="aracYil" type="number" min="2000" max="2026" value="2006" />
+      </div>
+    </div>
 
-    <label>Model Yılı (2000–2026)</label>
-    <input id="aracYil" type="number" min="2000" max="2026" value="2006" />
-
-    <label>Yakıt / Aktarma Tipi</label>
-    <select id="yakitTipi">
-      <option>Benzin</option>
-      <option>Benzin &amp; LPG</option>
-      <option>Dizel</option>
-      <option>LPG</option>
-      <option>Hibrit</option>
-      <option>Elektrikli</option>
-    </select>
+    <div class="satir-ikili">
+      <div>
+        <label>Marka / Model</label>
+        <input id="aracModel" type="text" placeholder="Örn: Opel Corsa, Renault T, Ford Cargo, Otobüs" />
+      </div>
+      <div>
+        <label>Yakıt / Aktarma Tipi</label>
+        <select id="yakitTipi">
+          <option>Benzin</option>
+          <option>Benzin &amp; LPG</option>
+          <option>Dizel</option>
+          <option>LPG</option>
+          <option>Hibrit</option>
+          <option>Elektrikli</option>
+        </select>
+      </div>
+    </div>
   </div>
 
   <div class="kutu">
-    <h2>2. Konu, Gösterge Lambası ve Detay</h2>
+    <h2>2. Konu, Arıza Kodu, Gösterge ve Detay</h2>
     <div class="sekme-satiri">
       <button id="btnAriza" type="button" class="aktif" onclick="sekmeDegistir('ariza')">Arıza, Ses &amp; Gösterge</button>
       <button id="btnKaporta" type="button" onclick="sekmeDegistir('kaporta')">Kaporta &amp; Hasar</button>
     </div>
 
     <div id="bolumAriza">
-      <label>Ne Zaman Oluyor?</label>
-      <select id="arizaKosul">
-        <option>Rölantide</option>
-        <option>Seyir halinde</option>
-        <option>Kasis / bozuk yolda</option>
-        <option>Yükte / hızlanırken</option>
-        <option>Frende / şarj veya sürüş sırasında</option>
-      </select>
+      <div class="satir-ikili">
+        <div>
+          <label>Ne Zaman Oluyor?</label>
+          <select id="arizaKosul">
+            <option>Rölantide</option>
+            <option>Seyir halinde</option>
+            <option>Kasis / bozuk yolda</option>
+            <option>Yükte / hızlanırken</option>
+            <option>Frende / şarj veya sürüş sırasında</option>
+          </select>
+        </div>
+        <div>
+          <label>Ne Zamandan Beri Var?</label>
+          <select id="arizaSure">
+            <option>Bugün başladı</option>
+            <option>Birkaç gündür var</option>
+            <option>Uzun süredir var, arttı</option>
+          </select>
+        </div>
+      </div>
 
-      <label>Ne Zamandan Beri Var?</label>
-      <select id="arizaSure">
-        <option>Bugün başladı</option>
-        <option>Birkaç gündür var</option>
-        <option>Uzun süredir var, arttı</option>
-      </select>
+      <label>OBD / Arıza Kodu (Varsa Yaz)</label>
+      <input id="arizaKod" type="text" placeholder="Örn: P0300, P0171, P0420, P0401, P0299, C0035, U0100" />
 
       <label>Göğüste Yanan / Yanıp Sönen Lambalar (Varsa Seç)</label>
       <div class="lamba-grid" id="lambaListesi">
@@ -186,18 +228,19 @@
         <label class="lamba-cip"><input type="checkbox" value="direksiyon_eps" /> Direksiyon / EPS</label>
         <label class="lamba-cip"><input type="checkbox" value="dizel_dpf_kizdirma" /> Kızdırma Bujisi / DPF</label>
         <label class="lamba-cip"><input type="checkbox" value="lpg_yakit" /> LPG / Yakıt Sistemi</label>
+        <label class="lamba-cip"><input type="checkbox" value="hava_fren_dorse" /> Hava / Fren / Dorse Uyarısı</label>
       </div>
 
       <label>Ses / Fotoğraf / Kısa Video Seç</label>
       <input type="file" accept="audio/*,image/*,video/*" multiple />
 
       <label>Kısa Not (Ses, Belirti veya Ekrandaki Uyarı)</label>
-      <textarea id="arizaNot" rows="2" placeholder="Örn: Tekerden cızırtı, klima soğutmuyor, rölanti dalgalı, hava kaçağı..."></textarea>
+      <textarea id="arizaNot" rows="2" placeholder="Örn: Tekerden cızırtı, rölanti dalgalı, klima soğutmuyor, hava basıncı düşüyor..."></textarea>
     </div>
 
     <div id="bolumKaporta" class="gizli">
       <label>Hasar Bölgesi ve Türü</label>
-      <input id="kaportaBolge" type="text" placeholder="Örn: Sağ ön çamurluk sürtme / Arka kapı göçük" />
+      <input id="kaportaBolge" type="text" placeholder="Örn: Sağ ön çamurluk sürtme / Arka kapı göçük / Dorse yan panel" />
 
       <label>Hassasiyet Beklentisi</label>
       <select id="kaportaHassasiyet">
@@ -207,7 +250,7 @@
       </select>
 
       <div class="not-kutu">
-        <strong>İpucu:</strong> Göçük ve sürtme izlerini karanlıkta değil, <strong>aydınlık ortamda ve hafif açılı</strong> çek. Kesin boya/macun veya darbe tespiti için ölçüm cihazı ve usta kontrolü gerekir.
+        <strong>İpucu:</strong> Göçük, sürtme veya kaporta/dorse hasarını aydınlık ortamda ve hafif açılı çek. Kesin boya/macun veya şasi/hiza tespiti için ölçüm cihazı ve usta kontrolü gerekir.
       </div>
 
       <label>Fotoğraf / Video Seç</label>
@@ -226,12 +269,39 @@
   </div>
 
   <div id="ustaKutu" class="kutu gizli">
-    <h3>4. İlgili Ustalar ve Yönlendirme</h3>
+    <h3>4. İlgili Ustalar ve WhatsApp Gönderimi</h3>
     <div id="ustaListe"></div>
   </div>
 
   <script>
+    // Gerçek usta adları ve WhatsApp/arama numaralarını (905XXXXXXXXX formatında) buradan güncelleyebilirsin.
+    const USTA_LISTESI = [
+      { ad: "Usta Mehmet — Mekanik, Ses & Alt Takım", tel: "05000000001", wp: "905000000001" },
+      { ad: "Usta Hakan — Kaporta, Boya & Göçük", tel: "05000000002", wp: "905000000002" },
+      { ad: "Usta Emre — Elektrik, Elektronik, LPG & Ağır Vasıta", tel: "05000000003", wp: "905000000003" }
+    ];
+
+    const OBD_SOZLUK = {
+      "P0100": "Hava Debimetresi (MAF) Devre Arızası: Kirli/arızalı MAF sensörü, emme hava kaçağı veya soket/tesisat sorunundan olabilir.",
+      "P0115": "Motor Soğutma Suyu Sıcaklık Sensörü Arızası: Sensör arızası, termostat takılı kalması veya kablo/soket bağlantısından olabilir.",
+      "P0128": "Termostat Regülasyonu (Motor Isınmıyor): Termostatın erken/açık kalması veya soğutma suyu sensörü kaynaklı olabilir.",
+      "P0171": "Sistem Çok Fakir (Bank 1): Emme/vakum hava kaçağı, düşük yakıt/LPG basıncı, zayıf yakıt pompası, kirli enjektör/MAF veya LPG ayar bozukluğundan olabilir.",
+      "P0172": "Sistem Çok Zengin (Bank 1): Yüksek yakıt/LPG basıncı, damlatan enjektör, tıkalı hava filtresi, bozuk oksijen sensörü veya LPG kaçak/zengin karışımından olabilir.",
+      "P0299": "Turbo / Şarj Basıncı Düşük: Turbo hortumu/intercooler kaçağı, wastegate/aktüatör arızası veya vakum/basınç kaçağından olabilir.",
+      "P0300": "Rastgele / Çoklu Silindir Ateşleme Teklemesi: Buji, ateşleme bobini, yakıt/LPG besleme hatası, kompresyon farkı veya hava kaçağından olabilir.",
+      "P0301": "1. Silindir Ateşleme Teklemesi: 1. silindir bujisi, bobini, enjektörü veya silindir sızdırmazlık/ateşleme hattından olabilir.",
+      "P0302": "2. Silindir Ateşleme Teklemesi: 2. silindir bujisi, bobini, enjektörü veya ateşleme hattından olabilir.",
+      "P0303": "3. Silindir Ateşleme Teklemesi: 3. silindir bujisi, bobini, enjektörü veya ateşleme hattından olabilir.",
+      "P0304": "4. Silindir Ateşleme Teklemesi: 4. silindir bujisi, bobini, enjektörü veya ateşleme hattından olabilir.",
+      "P0401": "EGR Akışı Yetersiz: EGR valfi veya kanallarının kurumla tıkanması, vakum/kontrol valfi veya DP/fark basınç sensöründen olabilir.",
+      "P0420": "Katalitik Konvertör Verimi Düşük: Katalitik yaşlanması/tıkanması, arka oksijen sensörü arızası, egzoz kaçağı veya uzun süreli tekleme/yağ-yakıt yakımından olabilir.",
+      "P0562": "Sistem Voltajı Düşük: Zayıf akü, alternatör şarj düşüklüğü, gevşek kutup başı/şase veya kayış kaymasından olabilir.",
+      "C0035": "Sol Ön Teker Hız Sensörü Devresi: ABS sensörü kirlenmesi/arızası, sensör kablosu hasarı veya porya/manyetik halka sorunundan olabilir.",
+      "U0100": "ECM / PCM İletişim Kesintisi: CAN-BUS hattı, güç/şase beslemesi veya kontrol ünitesi bağlantı arızasından olabilir."
+    };
+
     let aktifSekme = "ariza";
+    let sonAnalizMetni = "";
 
     function sekmeDegistir(sekme) {
       aktifSekme = sekme;
@@ -245,26 +315,52 @@
       return kelimeler.some(k => metin.includes(k));
     }
 
-    function markaNotuUret(modelKucuk, yakit, yil) {
+    function kodlariCozumle(kodAlani, notMetni) {
+      const birlesik = (kodAlani + " " + notMetni).toUpperCase();
+      const bulunanlar = birlesik.match(/\b[PBCU][0-9]{4}\b/g) || [];
+      const benzersiz = [...new Set(bulunanlar)];
+
+      if (benzersiz.length === 0) return [];
+
+      return benzersiz.map(kod => {
+        if (OBD_SOZLUK[kod]) {
+          return "• " + kod + ": " + OBD_SOZLUK[kod];
+        }
+        const ilkHarf = kod[0];
+        let grupAciklama = "Genel arıza kodu; arıza okuma cihazındaki tam kod açıklaması ve canlı verilerle birlikte değerlendirilmelidir.";
+        if (ilkHarf === "P") grupAciklama = "Güç aktarma / motor / şanzıman / yakıt sistemi kodu; sensör, ateşleme, yakıt/LPG veya emisyon hattı kontrol edilmelidir.";
+        if (ilkHarf === "C") grupAciklama = "Şasi / fren / ABS / direksiyon / süspansiyon kodu; teker sensörleri, modül ve bağlantı hatları kontrol edilmelidir.";
+        if (ilkHarf === "B") grupAciklama = "Gövde / kabin / klima / airbag / aydınlatma kodu; ilgili gövde modülü ve tesisatı incelenmelidir.";
+        if (ilkHarf === "U") grupAciklama = "Ağ / iletişim (CAN-BUS) kodu; modüller arası haberleşme, sigorta, şase ve soketler kontrol edilmelidir.";
+        return "• " + kod + ": " + grupAciklama;
+      });
+    }
+
+    function markaVeSinifNotuUret(modelKucuk, sinif, yakit, yil) {
       const notlar = [];
 
+      if (icerir(sinif.toLowerCase(), ["kamyon", "tır", "çekici", "otobüs", "dorse", "kamyonet"]) || icerir(modelKucuk, ["renault t", "kamyon", "tır", "tir", "çekici", "cekici", "otobüs", "otobus", "dorse", "ford trucks", "mercedes", "man", "scania", "volvo", "daf", "bmc", "otokar", "karsan", "isuzu", "mitsubishi canter"])) {
+        notlar.push("Sınıf / Ağır Vasıta Bağlamı (" + sinif + "): Hava basıncı ve kaçak kontrolü, EBS/ABS/fren/körük sistemleri, çekici-dorse bağlantıları, şanzıman/retarder tepkileri, yolcu/yük güvenliği ve arıza kodları öncelikli değerlendirilmelidir.");
+      }
+
       if (modelKucuk.includes("opel") || modelKucuk.includes("corsa") || modelKucuk.includes("astra")) {
-        notlar.push("Marka/Model Bağlamı (Opel): Ateşleme bobini/buji, boğaz kelebeği/EGR, klima kompresörü/gaz kaçağı ve ön alt takım (rotil/Z rot/amortisör takozu) gibi kalemler yaş ve kullanıma göre sık bakılan noktalardır.");
+        notlar.push("Marka Bağlamı (Opel): Ateşleme bobini/buji, boğaz kelebeği/EGR, klima gaz/kompresör ve ön alt takım (rotil/Z rot/amortisör takozu) sık bakılan kalemlerdir.");
       }
-      if (modelKucuk.includes("renault") || modelKucuk.includes("clio") || modelKucuk.includes("megane") || modelKucuk.includes("fluence") || modelKucuk.includes("kangoo")) {
-        notlar.push("Marka/Model Bağlamı (Renault): Ateşleme/sensör bağlantıları, motor kulakları/alt takım burçları ve yakıt/LPG ayarları düzenli kontrol edilmelidir.");
+      if (icerir(modelKucuk, ["renault", "clio", "megane", "fluence", "kangoo"])) {
+        notlar.push("Marka Bağlamı (Renault): Ateşleme/sensör bağlantıları, motor/şanzıman kulakları, alt takım burçları ve yakıt/LPG ayarları kontrol edilmelidir.");
       }
-      if (modelKucuk.includes("fiat") || modelKucuk.includes("egea") || modelKucuk.includes("linea") || modelKucuk.includes("doblo")) {
-        notlar.push("Marka/Model Bağlamı (Fiat): Ön takım boşlukları, fren/balata/disk durumu, LPG/yakıt karışımı ve elektrik/sensör bağlantıları kontrol edilmelidir.");
+      if (icerir(modelKucuk, ["fiat", "egea", "linea", "doblo", "fiorino", "ducato"])) {
+        notlar.push("Marka Bağlamı (Fiat): Ön takım boşlukları, fren/balata/disk, LPG/yakıt karışımı ve elektrik/sensör bağlantıları kontrol edilmelidir.");
       }
-      if (modelKucuk.includes("volkswagen") || modelKucuk.includes("vw") || modelKucuk.includes("golf") || modelKucuk.includes("polo") || modelKucuk.includes("passat")) {
-        notlar.push("Marka/Model Bağlamı (Volkswagen): OBD arıza kodu taramasıyla birlikte ateşleme/emme kaçağı, şanzıman/kavrama tepkileri ve alt takım burçları değerlendirilmelidir.");
+      if (icerir(modelKucuk, ["volkswagen", "vw", "golf", "polo", "passat", "jetta", "caddy", "amarok", "crafter"])) {
+        notlar.push("Marka Bağlamı (Volkswagen): OBD taramasıyla ateşleme/emme kaçağı, şanzıman/kavrama/DSG tepkileri ve alt takım burçları kontrol edilmelidir.");
       }
-      if (icerir(modelKucuk, ["renault t", "çekici", "cekici", "tır", "tir", "kamyon", "dorse", "ford trucks", "mercedes", "man", "scania", "volvo", "daf"])) {
-        notlar.push("Marka/Model Bağlamı (Ağır Vasıta / Çekici / Dorse): Hava basıncı ve kaçak kontrolü, EBS/ABS/fren sistemleri, dorse bağlantı hatları, şanzıman/retarder ve arıza kodları güvenlik önceliğiyle ele alınmalıdır.");
+      if (icerir(modelKucuk, ["toyota", "corolla", "yaris", "auris", "hilux", "hyundai", "i20", "i30", "accent", "elantra", "honda", "civic", "ford", "focus", "fiesta", "transit", "peugeot", "301", "208", "citroen", "c-elysee", "c4", "bmw", "audi"])) {
+        notlar.push("Marka Bağlamı: Marka/modelin motor tipi, şanzıman yapısı ve km/yaş durumuna göre arıza kodu, mekanik ses/boşluk ve yakıt/elektrik verileri birlikte incelenmelidir.");
       }
+
       if (yakit.includes("LPG")) {
-        notlar.push("Yakıt Bağlamı (Benzin & LPG): Sorunun yalnızca LPG'de mi yoksa benzinde de mi olduğu ayırıcıdır; LPG regülatörü/enjektör/filtre ve ateşleme sistemi birlikte incelenmelidir.");
+        notlar.push("Yakıt Bağlamı (Benzin & LPG): Sorunun benzinde mi yoksa LPG'de mi ortaya çıktığı ayırıcıdır; LPG regülatörü, enjektör/filtre, buji/bobin ve ayar değerleri kontrol edilmelidir.");
       }
       if (yil && yil <= 2012) {
         notlar.push("Yaş Bağlamı (" + yil + " model): Yaşlı araçlarda kauçuk burç/hortum/keçe sertleşmesi, koruma sacı teması ve kablo/soket oksitlenmesi ihtimali daha yüksektir.");
@@ -273,111 +369,58 @@
       return notlar;
     }
 
-    function lambaAnaliziUret(seciliLambalar, modelKucuk, yakit) {
+    function lambaAnaliziUret(seciliLambalar, yakit) {
       const satirlar = [];
 
       seciliLambalar.forEach(kod => {
         if (kod === "motor_ariza") {
-          let ek = "";
-          if (yakit.includes("LPG")) ek = " LPG'li araçta fakir/zengin karışım veya ateşleme teklemesi sık tetikler.";
-          satirlar.push("• Motor Arıza (Check Engine): Oksijen (lambda) sensörü, ateşleme bobini/buji, MAF/MAP sensörü, EGR/boğaz kirliği veya yakıt/LPG karışım sapmasından olabilir." + ek + " Yapılması gereken: OBD arıza kodunu okutmak, benzin-LPG farkına bakmak.");
+          let ek = yakit.includes("LPG") ? " LPG'li araçta fakir/zengin karışım veya ateşleme teklemesi sık tetikler." : "";
+          satirlar.push("• Motor Arıza (Check Engine): Oksijen sensörü, ateşleme bobini/buji, MAF/MAP sensörü, EGR/boğaz kirliği veya yakıt/LPG karışımından olabilir." + ek + " Yapılması gereken: OBD arıza kodunu okutmak.");
         }
         if (kod === "aku_sarj") {
-          satirlar.push("• Akü / Şarj Lambası: Alternatör (şarj dinamosu) üretiminin düşmesi, şarj kayışı gevşekliği/kopması veya akü/kutup başı/şase bağlantılarından olabilir. Yapılması gereken: Şarj voltajını ölçtürmek; sürüşte yanıyorsa şarj kesilmiş olabilir.");
+          satirlar.push("• Akü / Şarj Lambası: Alternatör şarj düşüklüğü, kayış gevşekliği/kopması veya akü/kutup başı/şase bağlantısından olabilir. Yapılması gereken: Şarj voltajını ölçtürmek.");
         }
         if (kod === "yag_basinci") {
-          satirlar.push("• Yağ Basıncı Lambası: Kritik uyarıdır; motor yağ seviyesinin düşmesi, yağ pompası basıncının zayıflaması, yağ müşürü arızası veya yağ inceltme/filtre tıkanıklığından olabilir. Yapılması gereken: Güvenli yerde aracı hemen durdurup yağ seviyesini ve basıncını kontrol ettirmek.");
+          satirlar.push("• Yağ Basıncı Lambası: Kritik uyarıdır; yağ eksikliği, yağ pompası basıncı, yağ müşürü veya yağ/filtre kaynaklı olabilir. Yapılması gereken: Güvenli yerde aracı hemen durdurup yağı kontrol ettirmek.");
         }
         if (kod === "hararet_su") {
-          satirlar.push("• Hararet / Soğutma Suyu Lambası: Antifriz/su eksilmesi, radyatör/hortum/devirdaim kaçağı, termostatın açmaması veya fan müşürü/rölesi arızasından olabilir. Yapılması gereken: Hararet yükseldiyse zorlamadan durmak, motor soğumadan radyatör/genleşme kapağını açmamak.");
+          satirlar.push("• Hararet / Soğutma Suyu Lambası: Antifriz/su kaçağı, termostat veya fan/devirdaim sorunundan olabilir. Yapılması gereken: Hararet yükseldiyse durmak, motor soğumadan kapağı açmamak.");
         }
         if (kod === "abs_esp_ebs") {
-          satirlar.push("• ABS / ESP / EBS Lambası: Teker hız sensörü (ABS sensörü) kirlenmesi/arızası, sensör kablo/manyetik halka hasarı veya çekici/dorse sistemlerinde EBS/sensör/hava-elektrik hattı uyarısından olabilir. Yapılması gereken: Frenlerin temel tutuşunu test edip sensör/OBD arıza kaydına baktırmak.");
+          satirlar.push("• ABS / ESP / EBS Lambası: Teker hız sensörü, kablo/halka veya ağır vasıtada EBS/fren/dorse sensör/hattından olabilir. Yapılması gereken: Fren tutuşunu test edip arıza kaydına baktırmak.");
         }
         if (kod === "fren_balata") {
-          satirlar.push("• Fren / Balata Lambası: Fren hidrolik seviyesinin azalması (balata aşınması veya kaçak) ya da balata aşınma müşürünün/kablosunun temastan olabilir. Yapılması gereken: Fren hidrolik seviyesini ve balata kalınlığını vakit kaybetmeden kontrol ettirmek.");
+          satirlar.push("• Fren / Balata Lambası: Fren hidrolik seviyesi azalması/kaçağı veya balata aşınma müşürü/kablosundan olabilir. Yapılması gereken: Hidrolik ve balataları vakit kaybetmeden kontrol ettirmek.");
         }
         if (kod === "airbag") {
-          satirlar.push("• Hava Yastığı (Airbag) Lambası: Koltuk altı soket temassızlığı, direksiyon zembereği (sargısı) veya hava yastığı/kemer gergi sensör devresinden olabilir. Yapılması gereken: Arıza kodu okutmak ve koltuk altı/direksiyon soketlerini kontrol ettirmek.");
+          satirlar.push("• Hava Yastığı (Airbag) Lambası: Koltuk altı soket, direksiyon zembereği veya airbag/kemer sensör devresinden olabilir. Yapılması gereken: Arıza kodu okutmak ve soketleri kontrol ettirmek.");
         }
         if (kod === "direksiyon_eps") {
-          satirlar.push("• Direksiyon / EPS Lambası: Elektrikli direksiyon destek motoru/sensörü, akü voltaj düşüklüğü veya direksiyon tork/açı sensöründen olabilir. Yapılması gereken: Direksiyon sertleşmesi varsa zorlamadan elektrik/EPS arıza kaydını kontrol ettirmek.");
+          satirlar.push("• Direksiyon / EPS Lambası: EPS motor/sensör, akü voltaj düşüklüğü veya direksiyon tork/açı sensöründen olabilir. Yapılması gereken: Direksiyon sertleşmesi varsa elektrik/EPS kaydını kontrol ettirmek.");
         }
         if (kod === "dizel_dpf_kizdirma") {
-          satirlar.push("• Kızdırma Bujisi / DPF Lambası: Kızdırma bujisi/rölesi arızası veya kısa mesafe/şehir içi kullanımda dizel partikül filtresinin (DPF) dolmasından olabilir. Yapılması gereken: Uygun koşullarda rejenerasyon gereksinimini ve kızdırma/DPF arıza kodlarını kontrol ettirmek.");
+          satirlar.push("• Kızdırma Bujisi / DPF Lambası: Kızdırma bujisi/rölesi veya DPF doluluğundan olabilir. Yapılması gereken: DPF rejenerasyon ve kızdırma/arıza kodlarını kontrol ettirmek.");
         }
         if (kod === "lpg_yakit") {
-          satirlar.push("• LPG / Yakıt Sistemi Lambası: LPG tank/kesici valfi, basınç/ısı sensörü, yakıt pompası/enjektör veya yakıt seviye/basınç hattından olabilir. Yapılması gereken: Benzin ve LPG modlarını ayrı test edip LPG/ECU arıza kaydına baktırmak.");
+          satirlar.push("• LPG / Yakıt Sistemi Lambası: LPG tank/kesici/basınç/ısı sensörü veya yakıt pompası/enjektör/seviye hattından olabilir. Yapılması gereken: Benzin-LPG geçişini test edip kontrol ettirmek.");
+        }
+        if (kod === "hava_fren_dorse") {
+          satirlar.push("• Hava / Fren / Dorse Uyarısı: Hava kaçağı/basınç düşüşü, çekici-dorse hava/elektrik bağlantısı, valf veya fren/körük arızasından olabilir. Yapılması gereken: Hava basıncını ve bağlantıları kontrol ettirmek.");
         }
       });
-
-      if (satirlar.length === 0 && modelKucuk) {
-        satirlar.push("• Gösterge Lambası Durumu: Seçili lamba işaretlenmedi; ekranda sabit veya yanıp sönen bir simge veya mesaj varsa adını yazarsan lamba bazında ihtimalleri eklerim.");
-      }
 
       return satirlar;
     }
 
-    function belirtiAnaliziUret(notMetni, kosul, sure, yil, yakit, modelKucuk, seciliLambalar) {
-      const k = (notMetni + " " + modelKucuk).toLowerCase();
+    function belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar) {
+      const k = (notMetni + " " + modelKucuk + " " + sinif).toLowerCase();
       const ihtimaller = [];
       const yapilacaklar = [];
 
-      // Teker, fren, cızırtı, sürtme
       if (icerir(k, ["teker", "cızırtı", "cizirti", "sürtme", "surtme", "balata", "disk", "fren", "kaliper"]) || kosul.includes("Frende")) {
-        ihtimaller.push("• Teker / Fren Cızırtı veya Sürtme: Balata aşınma sac tırnağının diske sürtmesi, fren disk toz kalkanının (sac) eğilmesi veya arasına taş/kum kaçması, kaliper pimi/sıkışması ya da gevşek davlumbaz/paçalık teması olabilir.");
-        yapilacaklar.push("Frene basınca sesin değişip değişmediğini kontrol et, jant/disk çevresinde taş veya sürtme izi var mı bak ve liftte balata/disk/sac kontrolü yaptır.");
+        ihtimaller.push("• Teker / Fren Cızırtı veya Sürtme: Balata aşınma/sac tırnağı sürtmesi, fren disk toz kalkanı (sac) eğilmesi/taş sıkışması, kaliper sıkışması veya davlumbaz/paçalık teması olabilir.");
+        yapilacaklar.push("Frene basınca sesin değişip değişmediğini kontrol et; balata, disk, toz sacı ve davlumbazı kontrol ettir.");
       }
 
-      // Rulman / uğultu / lastik
       if (icerir(k, ["uğultu", "ugultu", "vınlama", "vinlama", "rulman", "lastik", "balans", "rot"])) {
-        ihtimaller.push("• Rulman / Lastik / Rot-Balans: Hıza bağlı artan uğultu veya vınlama teker rulmanı yıpranmasından, lastik diş kademelenmesi/basınç farkından veya rot-balans bozukluğundan olabilir.");
-        yapilacaklar.push("Lastik basınçlarını ve diş aşınmasını kontrol et; hızlandıkça artan veya virajda yön değiştiren uğultu için rulman ve rot-balans kontrolü yaptır.");
-      }
-
-      // Alt takım / kasis / direksiyon
-      if (icerir(k, ["tak", "tık", "tik", "lok", "ön takım", "on takim", "alt takım", "alt takim", "direksiyon", "amortisör", "amortisor", "rotil", "salıncak", "salincak", "z rot", "boşluk", "bosluk"]) || kosul.includes("Kasis")) {
-        ihtimaller.push("• Alt Takım / Direksiyon Boşluğu: Kasis veya bozuk yolda gelen tak/tık/lok sesleri Z rot, rotil, salıncak burcu, amortisör/takozu veya direksiyon mafsal/kutu boşluğundan olabilir.");
-        yapilacaklar.push("Aracı lifte kaldırıp ön/arka takım burçlarında, rotillerde, Z rotlarda ve amortisör bağlantılarında levye ile boşluk kontrolü yaptır.");
-      }
-
-      // Motor / rölanti / çekiş / yakıt
-      if (icerir(k, ["motor", "rölanti", "rolanti", "tekle", "çekiş", "cekis", "gaz", "devir", "stop", "duman", "egzoz", "lpg", "benzin", "dizel", "enjektör", "enjektor", "turbo"]) || kosul.includes("Rölantide") || kosul.includes("Yükte")) {
-        ihtimaller.push("• Motor / Rölanti / Çekiş / Yakıt-LPG: Tekleme, dalgalı rölanti veya çekiş kaybı buji/bobin/ateşleme, emme/vakum hava kaçağı, boğaz kelebeği/sensör kirliği, yakıt/LPG regülatör-enjektör veya turbo/egzoz kaynaklı olabilir.");
-        yapilacaklar.push("Sorunun benzinde mi LPG'de mi, rölantide mi yükte mi arttığını ayır; OBD arıza kodu taraması ve yakıt/ateşleme/hava kaçağı kontrolü yaptır.");
-      }
-
-      // Klima / ısıtma
-      if (icerir(k, ["klima", "soğut", "sogut", "kalorifer", "ısıt", "isit", "kompresör", "kompresor", "gaz", "fan", "üfle", "ufle"])) {
-        ihtimaller.push("• Klima / Kalorifer: Soğutmama klima gaz kaçağı/eksikliği, kompresör kavra/valf arızası veya fan/polen sorunundan; ısıtmama kalorifer peteği tıkanıklığı, termostat veya soğutma suyu devri/hava yapmasından olabilir.");
-        yapilacaklar.push("Klima açıldığında kompresörün devreye girip girmediğini ve havalandırma hızını kontrol et; soğutmama/ısınmama durumuna göre gaz/kaçak veya kalorifer/termostat kontrolü yaptır.");
-      }
-
-      // Elektrik / akü / şarj / lamba
-      if (icerir(k, ["akü", "aku", "şarj", "sarj", "marş", "mars", "elektrik", "lamba", "arıza ışığı", "ariza isigi", "ikaz", "sigorta", "sensör", "sensor", "far", "cam"])) {
-        ihtimaller.push("• Elektrik / Akü / Şarj / Elektronik: Marş basmama veya zayıf dönme, şarj düşüklüğü ya da ikaz ışıkları akü ömrü/kutup başı/şase, alternatör, sigorta/röle veya sensör/tesisat arızasından olabilir.");
-        yapilacaklar.push("Akü kutup başlarını ve şaseyi kontrol et, şarj voltajını ölçtür ve ilgili modül için arıza kodu okut.");
-      }
-
-      // Sıvı kaçağı / hararet
-      if (icerir(k, ["yağ", "yag", "su", "antifriz", "kaçak", "kacak", "damla", "sızıntı", "sizinti", "hararet", "radyatör", "radyator", "hortum"])) {
-        ihtimaller.push("• Sıvı Kaçağı / Hararet: Yağ veya su/antifriz kaçağı hortum, kelepçe, radyatör, conta, keçe veya pompa sızdırmasından olabilir; hararet artışı soğutma devrindeki aksaklıktan kaynaklanabilir.");
-        yapilacaklar.push("Motor soğukken yağ ve soğutma suyu seviyesini kontrol et, alt/üst kaçak izine bak ve hararet yükselirse aracı durdur.");
-      }
-
-      // Ağır vasıta / dorse
-      if (icerir(k, ["tır", "tir", "kamyon", "çekici", "cekici", "dorse", "hava", "kompresör", "ebs", "abs", "şanzıman", "sanziman", "retarder", "dorse freni", "dingil", "körük", "koruk"])) {
-        ihtimaller.push("• Ağır Vasıta / Dorse Sistemleri: Hava basıncı düşüşü veya kaçak sesi hava hattı/valf/körük sızıntısından, fren/EBS/ABS uyarıları sensör/valf/balata/dorse hattından, şanzıman/retarder sorunları ise basınç/yağ/sensör/elektrik arızasından olabilir.");
-        yapilacaklar.push("Hava basıncını ve kaçak sesini dinle, çekici-dorse bağlantılarını ve uyarı kodlarını kontrol et; fren/hava kaçağı varsa güvenli şekilde servise çek.");
-      }
-
-      // Hiçbir özel kelime yakalanmadıysa bile mutlaka en az 2 olası ihtimal ve yapılacak adım üret
-      if (ihtimaller.length === 0) {
-        const metinOzeti = notMetni ? "'" + notMetni + "' ifadesi ve '" + kosul + "' koşulu" : "'" + kosul + "' koşulu";
-        ihtimaller.push("• Mekanik / Hareketli Aksam İhtimali (" + metinOzeti + "): Sürtme, boşluk, aşınma veya gevşek bağlantı/koruma parçası kaynaklı olabilir.");
-        ihtimaller.push("• Elektrik / Sensör / Akışkan İhtimali: Sensör/tesisat temassızlığı, sıvı/basınç/karışım sapması veya yaşa bağlı yıpranma kaynaklı olabilir.");
-        yapilacaklar.push("Belirtinin hangi hızda, devirde veya durumda arttığını netleştir; görsel/fiziki kontrol ve arıza kodu taraması yaptır.");
-      }
-
-      if (seciliLambalar.length > 0 && yapilacaklar.length === 0) {
-        yapilacaklar.push("Yanan ikaz lambasına göre önce sıvı/şarj/fren güvenliğin
+        ihtimaller.push("• Rulman / Lastik / Rot-Balans: Hıza bağlı artan uğultu/vınlamada teker rulmanı, lastik diş kademelenmesi/basıncı veya 
