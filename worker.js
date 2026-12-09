@@ -11,7 +11,6 @@ export default {
       const body = await request.json();
       const kullaniciMetni = body.metin || "";
 
-      // BURAYA KENDİ API ANAHTARINI YAPIŞTIR (Tırnak işaretlerinin içine)
       const API_KEY = "AQ.Ab8RN6L5Q6pW9iQfSNebcZka10StYSh3WQf3o32mwAIW7yOguQ";
 
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-lite:generateContent?key=${API_KEY}`;
