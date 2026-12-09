@@ -805,7 +805,44 @@ async function degerlendir() {
   document.getElementById("ustaKutu").classList.remove("gizli");
   ustalariBas();
   document.getElementById("sonucKutu").scrollIntoView({ behavior: "smooth", block: "start" });
+async function yapayZekaCagir(soruMetni) {
+  const WORKER_URL = "https://surucu-usta-uygulamasi.erhandemirci-1984.workers.dev";
 
+  try {
+    const yanit = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ metin: soruMetni }),
+    });
+
+    const veri = await yanit.json().catch(() => ({}));
+
+    if (!yanit.ok || veri.hata) {
+      return {
+        ok: false,
+        metin: `Hata: ${veri.hata || `Sunucu hatası (${yanit.status})`}`,
+      };
+    }
+
+    if (!veri.cevap) {
+      return {
+        ok: false,
+        metin: "Hata: Yapay zekadan boş yanıt döndü.",
+      };
+    }
+
+    return {
+      ok: true,
+      metin: veri.cevap,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      metin: `Bağlantı hatası: ${err.message || "İstek gönderilemedi"}`,
+    };
+  }
+}
+ 
   const aiSorusu = `Araç: ${yil} ${model} (${sinif || "sınıf belirtilmedi"}, ${yakit || "yakıt belirtilmedi"})` +
     (isNaN(sicaklik) ? "" : `, Sıcaklık: ${sicaklik}°C`) +
     `. Şikayet: ${notMetni || "belirtilmedi"}. Kodlar: ${(arizaSekmesi && kodAlani) || "yok"}. Lambalar: ${seciliLambalar.join(", ") || "yok"}. Lütfen bu bilgilere dayanarak mekanik bir uzman gibi detaylı bir teşhis yap.`;
