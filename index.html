@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -35,15 +36,11 @@
   .btn-whatsapp { background: #16a34a; }
   .btn-yeni { background: #b45309; }
   .gizli { display: none !important; }
-
-  /* Aciliyet bandı */
   .aciliyet { padding: 14px 16px; border-radius: 10px; margin-bottom: 14px; font-weight: bold; font-size: 15px; display: flex; align-items: center; gap: 10px; }
   .aciliyet.stop  { background: #fef2f2; border: 2px solid #dc2626; color: #991b1b; }
   .aciliyet.dikkat{ background: #fffbeb; border: 2px solid #f59e0b; color: #92400e; }
   .aciliyet.devam { background: #f0fdf4; border: 2px solid #16a34a; color: #166534; }
   .aciliyet .ikon { font-size: 22px; }
-
-  /* Sonuç blok */
   .analiz-blok { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-top: 10px; font-size: 14px; line-height: 1.55; }
   .analiz-blok h4 { margin: 14px 0 6px 0; font-size: 14px; color: #0369a1; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
   .analiz-blok h4:first-child { margin-top: 0; }
@@ -56,8 +53,6 @@
   .kronik-kutu { background: #fff7ed; border-left: 4px solid #ea580c; padding: 10px 12px; border-radius: 6px; margin: 8px 0; font-size: 13px; }
   .deneyim-kutu { background: #eff6ff; border-left: 4px solid #2563eb; padding: 10px 12px; border-radius: 6px; margin: 8px 0; font-size: 13px; }
   .ai-kutu { background: #fdf4ff; border-left: 4px solid #c026d3; padding: 10px 12px; border-radius: 6px; margin: 8px 0; font-size: 13px; line-height: 1.5; }
-
-  /* Sağ panel */
   .sag-panel { position: sticky; top: 16px; align-self: start; }
   .sag-kart { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,.06); font-size: 13px; line-height: 1.5; }
   .sag-kart h4 { margin: 0 0 8px 0; font-size: 14px; display: flex; align-items: center; gap: 6px; }
@@ -66,14 +61,11 @@
   .sag-kart ul { margin: 6px 0; padding-left: 18px; }
   .sag-kart li { margin: 3px 0; }
   .bos { color: #94a3b8; font-style: italic; }
-  
-  /* Yükleniyor animasyonu */
   .yukleniyor { display: inline-block; width: 14px; height: 14px; border: 2px solid #c026d3; border-top-color: transparent; border-radius: 50%; animation: don 1s linear infinite; margin-right: 6px; vertical-align: middle; }
   @keyframes don { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
-
 <div class="duzen">
   <main>
     <!-- 1. ARAÇ BİLGİLERİ -->
@@ -232,7 +224,6 @@
     </div>
   </aside>
 </div>
-
 <script>
 /* ============================================================
    MARKA / MODEL LİSTESİ
@@ -323,4 +314,183 @@ function yagAntifrizGuncelle() {
   else if (yakit.includes("Dizel")) bilgiKey = "otomobil_dizel";
 
   const yag = YAG_BILGI[bilgiKey] || YAG_BILGI["otomobil_benzin"];
-  document.getElementById("yagBilgi").innerHTML = `<div><b>Tip:</b> <span class="deger">${yag.yag}</span></div><div><b>Kapasite:</b> <span class="deger">${yag.hacim}</span></div><div class="uyari">🔎 Ke
+  document.getElementById("yagBilgi").innerHTML = `<div><b>Tip:</b> <span class="deger">${yag.yag}</span></div><div><b>Kapasite:</b> <span class="deger">${yag.hacim}</span></div><div class="uyari">🔎 Kesin değer için ruhsat/motor kodu kontrol edilmeli.</div>`;
+
+  const antKey = ["kamyon","tir","otobus"].includes(bilgiKey) ? bilgiKey : "standart";
+  document.getElementById("antifrizBilgi").innerHTML = `<div>${ANTIFRIZ_BILGI[antKey]}</div><div class="uyari">🌡️ Donma noktası: yaklaşık -37°C (%50 karışım).</div>`;
+}
+
+document.getElementById("aracSinif").addEventListener("change", yagAntifrizGuncelle);
+document.getElementById("yakitTipi").addEventListener("change", yagAntifrizGuncelle);
+
+document.getElementById("ortamSicaklik").addEventListener("input", function() {
+  let raw = this.value.replace(",", ".").replace(/\u2212/g, "-");
+  if (/^0-/.test(raw)) raw = "-" + raw.slice(2);
+  this.value = raw;
+  const s = parseFloat(raw);
+  const alan = document.getElementById("sicaklikUyari");
+  if (!isNaN(s) && s <= 0) alan.innerHTML = `<div class="uyari">❄️ ${s}°C: Antifriz donma riski! Karışım oranını kontrol edin.</div>`;
+  else alan.innerHTML = "";
+});
+
+/* ============================================================
+   USTALAR
+   ============================================================ */
+const USTA_LISTESI = [
+  { ad: "Usta Mehmet — Mekanik, Ses & Alt Takım", tel: "05000000001", wp: "905000000001" },
+  { ad: "Usta Hakan — Kaporta, Boya & Göçük", tel: "05000000002", wp: "905000000002" },
+  { ad: "Usta Emre — Elektrik, Elektronik, LPG & Ağır Vasıta", tel: "05000000003", wp: "905000000003" }
+];
+
+/* ============================================================
+   OBD SÖZLÜĞÜ + KULLANICI DENEYİMLERİ
+   ============================================================ */
+const OBD_SOZLUK = {
+  "P0100": { aciklama: "Hava Debimetresi (MAF): Kirli/arızalı MAF, emme kaçağı veya tesisat.", deneyim: "Kullanıcıların çoğu MAF temizliği (sprey) ile çözmüş; kalıcıysa sensör değişimi." },
+  "P0115": { aciklama: "Soğutma Suyu Sıcaklık Sensörü: Sensör, termostat veya soket.", deneyim: "Genelde sensör veya soket oksidi; termostat birlikte değişebilir." },
+  "P0128": { aciklama: "Termostat Regülasyonu: Termostat açık kalması veya sıcaklık sensörü.", deneyim: "VAG grubunda çok yaygın; termostat değişimi ile çözülür." },
+  "P0171": { aciklama: "Sistem Çok Fakir (Bank 1): Emme kaçağı, düşük yakıt/LPG basıncı, kirli MAF/enjektör.", deneyim: "Önce vakum kaçağı aranmalı; LPG'li araçta LPG ayarı sık neden." },
+  "P0172": { aciklama: "Sistem Çok Zengin (Bank 1): Yüksek basınç, damlatan enjektör, tıkalı filtre.", deneyim: "Hava filtresi ve enjektör temizliği ilk adım." },
+  "P0299": { aciklama: "Turbo Basıncı Düşük: Turbo/intercooler kaçağı, wastegate, vakum.", deneyim: "Hortum çatlağı en sık; intercooler kontrol edilmeli." },
+  "P0300": { aciklama: "Çoklu Silindir Teklemesi: Buji, bobin, yakıt/LPG, kompresyon.", deneyim: "LPG'li araçta ateşleme zayıflığı sık; bobin/buji set halinde değişir." },
+  "P0301": { aciklama: "1. Silindir Teklemesi: Buji, bobin, enjektör.", deneyim: "Bobin yer değiştirip kod değişiyor mu test edilmeli." },
+  "P0302": { aciklama: "2. Silindir Teklemesi: Buji, bobin, enjektör.", deneyim: "Bobin yer değiştirip kod değişiyor mu test edilmeli." },
+  "P0303": { aciklama: "3. Silindir Teklemesi: Buji, bobin, enjektör.", deneyim: "Bobin yer değiştirip kod değişiyor mu test edilmeli." },
+  "P0304": { aciklama: "4. Silindir Teklemesi: Buji, bobin, enjektör.", deneyim: "Bobin yer değiştirip kod değişiyor mu test edilmeli." },
+  "P0401": { aciklama: "EGR Akışı Yetersiz: EGR valfi/kanal kurumu, vakum.", deneyim: "EGR temizliği çoğu zaman yeterli; yoğun kurumda valf değişimi." },
+  "P0420": { aciklama: "Katalitik Verimi Düşük: Katalitik, oksijen sensörü, egzoz kaçağı.", deneyim: "En ucuz adım oksijen sensörü; katalizör pahalı, önce kaçak ve sensör test edilmeli." },
+  "P0562": { aciklama: "Sistem Voltajı Düşük: Akü, alternatör, kutup/şase.", deneyim: "Akü voltajı ve alternatör şarjı ölçülmeli; soğuk havada akü zayıflar." },
+  "C0035": { aciklama: "Sol Ön Teker Hız Sensörü: ABS sensörü, kablo, porya.", deneyim: "Kablo/soket oksidi sık; sensör değişimi görece ucuz." },
+  "U0100": { aciklama: "ECM/PCM İletişim Kesintisi: CAN-BUS, güç/şase, kontrol ünitesi.", deneyim: "Önce sigorta/şase; modül arızası nadir." }
+};
+
+/* ============================================================
+   OLASILIK TABLOSU
+   ============================================================ */
+const OLASILIK_TABLOSU = {
+  "P0171": [ { ad: "Vakum/emme kaçağı", p: 40 }, { ad: "MAF sensörü kirli/arızalı", p: 30 }, { ad: "Yakıt pompası/basınç", p: 20 }, { ad: "LPG ayarı", p: 10 } ],
+  "P0172": [ { ad: "Enjektör damlatma", p: 35 }, { ad: "Hava filtresi tıkalı", p: 25 }, { ad: "Yakıt basıncı yüksek", p: 25 }, { ad: "Oksijen sensörü", p: 15 } ],
+  "P0300": [ { ad: "Buji/bobin", p: 45 }, { ad: "Yakıt/LPG besleme", p: 25 }, { ad: "Kompresyon", p: 20 }, { ad: "Emme kaçağı", p: 10 } ],
+  "P0420": [ { ad: "Oksijen sensörü", p: 40 }, { ad: "Egzoz kaçağı", p: 25 }, { ad: "Katalizör tıkanması", p: 25 }, { ad: "Tekleme/yağ yakımı", p: 10 } ],
+  "P0299": [ { ad: "Turbo/intercooler hortum kaçağı", p: 50 }, { ad: "Wastegate/aktüatör", p: 30 }, { ad: "Vakum kaçağı", p: 20 } ],
+  "P0401": [ { ad: "EGR kurum", p: 60 }, { ad: "EGR kontrol valfi", p: 25 }, { ad: "DPFE/basınç sensörü", p: 15 } ],
+  "P0128": [ { ad: "Termostat açık kalma", p: 70 }, { ad: "Sıcaklık sensörü", p: 20 }, { ad: "Kablo/soket", p: 10 } ]
+};
+
+/* ============================================================
+   DURUM
+   ============================================================ */
+let aktifSekme = "ariza";
+let sonAnalizMetni = "";
+
+/* ============================================================
+   YARDIMCI
+   ============================================================ */
+function sekmeDegistir(sekme) {
+  aktifSekme = sekme;
+  document.getElementById("btnAriza").classList.toggle("aktif", sekme === "ariza");
+  document.getElementById("btnKaporta").classList.toggle("aktif", sekme === "kaporta");
+  document.getElementById("bolumAriza").classList.toggle("gizli", sekme !== "ariza");
+  document.getElementById("bolumKaporta").classList.toggle("gizli", sekme !== "kaporta");
+}
+
+function kodYokDegistir() {
+  const kodYok = document.getElementById("kodYok").checked;
+  const kodAlan = document.getElementById("arizaKod");
+  kodAlan.disabled = kodYok;
+  if (kodYok) kodAlan.value = "";
+  kodAlan.placeholder = kodYok ? "Kod yok olarak işaretlendi" : "Örn: P0300, P0171, P0420";
+}
+
+function icerir(metin, kelimeler) { return kelimeler.some(k => metin.includes(k)); }
+
+/* ============================================================
+   KRONİK ARIZA EŞLEŞTİRME
+   ============================================================ */
+function kronikArizaBul(modelKucuk, yakitKucuk) {
+  const sonuc = [];
+  KRONIK_ARIZALAR.forEach(k => {
+    const markaEsles = k.anahtar.some(a => modelKucuk.includes(a));
+    const motorEsles = !k.motor || k.motor.some(m => (yakitKucuk + " " + modelKucuk).includes(m));
+    if (markaEsles && motorEsles) sonuc.push(k);
+    else if (markaEsles && !k.motor) sonuc.push(k);
+  });
+  return sonuc;
+}
+
+/* ============================================================
+   OBD ÇÖZÜMLEME
+   ============================================================ */
+function kodlariCozumle(kodAlani, notMetni) {
+  if (document.getElementById("kodYok").checked) return { satirlar: [], olasiliklar: [] };
+  const birlesik = (kodAlani + " " + notMetni).toUpperCase();
+  const bulunanlar = birlesik.match(/\b[PBCU][0-9]{4}\b/g) || [];
+  const satirlar = [];
+  const olasiliklar = [];
+  [...new Set(bulunanlar)].forEach(kod => {
+    const kayit = OBD_SOZLUK[kod];
+    let acik;
+    if (kayit) {
+      acik = "• " + kod + ": " + kayit.aciklama;
+      if (kayit.deneyim) acik += "\n   💬 Deneyim: " + kayit.deneyim;
+    } else {
+      const h = kod[0];
+      let genel = "Genel kod; arıza cihazındaki tam açıklama ve canlı verilerle değerlendirilmeli.";
+      if (h === "P") genel = "Motor/şanzıman/yakıt/emisyon kodu; sensör, ateşleme, yakıt/LPG veya emisyon hattı.";
+      if (h === "C") genel = "Şasi/fren/ABS/direksiyon/süspansiyon kodu; teker sensörü ve tesisat.";
+      if (h === "B") genel = "Gövde/kabin/klima/airbag/aydınlatma kodu; gövde modülü ve soketler.";
+      if (h === "U") genel = "İletişim (CAN-BUS) kodu; modüller arası hat, besleme, şase.";
+      acik = "• " + kod + ": " + genel;
+    }
+    satirlar.push(acik);
+    if (OLASILIK_TABLOSU[kod]) olasiliklar.push({ kod, liste: OLASILIK_TABLOSU[kod] });
+  });
+  return { satirlar, olasiliklar };
+}
+
+/* ============================================================
+   ACİLİYET SEVİYESİ
+   ============================================================ */
+function aciliyetHesapla(seciliLambalar, kodlar, notMetni, kosul) {
+  const k = (notMetni + " " + kosul).toLowerCase();
+  let seviye = "devam";
+  let mesaj = "Aracınızı normal kullanabilirsiniz; yine de belirti artarsa ustaya danışın.";
+
+  if (seciliLambalar.includes("yag_basinci")) { seviye = "stop"; mesaj = "YAĞ BASINCI UYARISI! Motoru derhal durdurun, yağ seviyesini kontrol edin. Devam etmek motoru hurdaya çevirebilir."; }
+  if (seciliLambalar.includes("hararet_su") || k.includes("hararet")) { seviye = "stop"; mesaj = "HARARET UYARISI! Aracı güvenli yerde durdurun, motor soğumadan radyatör kapağını açmayın."; }
+  if (seciliLambalar.includes("fren_balata") || k.includes("fren tutmuyor") || k.includes("fren kaçırıyor")) { seviye = "stop"; mesaj = "FREN UYARISI! Fren hidroliği veya balata kritik seviyede olabilir. Aracı kullanmayın, çekici çağırın."; }
+  if (seciliLambalar.includes("hava_fren_dorse") || k.includes("hava basıncı düş")) { seviye = "stop"; mesaj = "HAVA/FREN/DORSE UYARISI! Basınç düşüşü ani fren kaybına yol açabilir. Aracı durdurun."; }
+  if (seciliLambalar.includes("direksiyon_eps") && k.includes("sertleş")) { seviye = "stop"; mesaj = "DİREKSİYON SERTLEŞMESİ! EPS veya hidrolik arızası olabilir. Kontrolsüz sürmeyin."; }
+
+  if (seviye !== "stop") {
+    if (seciliLambalar.includes("motor_ariza") || seciliLambalar.includes("abs_esp_ebs") || seciliLambalar.includes("airbag") || seciliLambalar.includes("aku_sarj") || seciliLambalar.includes("dizel_dpf_kizdirma") || seciliLambalar.includes("lpg_yakit") || kodlar.length > 0) {
+      seviye = "dikkat";
+      mesaj = "DİKKAT: Aracı kısa mesafede kullanabilirsiniz, ancak en kısa sürede ustaya gösterin. Belirti artarsa durdurun.";
+    }
+  }
+  return { seviye, mesaj };
+}
+
+/* ============================================================
+   ANALİZ FONKSİYONLARI
+   ============================================================ */
+function markaVeSinifNotuUret(modelKucuk, sinif, yakit, yil, sicaklik) {
+  const notlar = [];
+  if (icerir(sinif.toLowerCase(), ["kamyon","tır","çekici","otobüs","dorse","kamyonet"])) notlar.push("Sınıf / Ağır Vasıta (" + sinif + "): Hava basıncı ve kaçak, EBS/ABS/fren/körük, çekici-dorse hatları, şanzıman/retarder öncelikli.");
+  if (icerir(modelKucuk, ["opel","corsa","astra"])) notlar.push("Marka (Opel): Ateşleme bobini/buji, boğaz/EGR, klima, ön alt takım.");
+  if (icerir(modelKucuk, ["renault","clio","megane","fluence","kangoo"])) notlar.push("Marka (Renault): Ateşleme/sensör bağlantıları, kulak/burç, LPG ayarı.");
+  if (icerir(modelKucuk, ["fiat","egea","linea","doblo","fiorino","ducato"])) notlar.push("Marka (Fiat): Ön takım, fren/balata, LPG/yakıt karışımı, sensör.");
+  if (icerir(modelKucuk, ["volkswagen","vw","golf","polo","passat","jetta","caddy"])) notlar.push("Marka (VW): Ateşleme/emme kaçağı, şanzıman/kavrama, alt takım.");
+  if (yakit.includes("LPG")) notlar.push("Yakıt (Benzin & LPG): Sorun benzinde mi LPG'de mi? Regülatör/enjektör/filtre ve ateşleme kontrol.");
+  if (yil && yil <= 2012) notlar.push("Yaş (" + yil + "): Kauçuk/hortum/keçe sertleşmesi, koruma sacı teması, soket oksitlenmesi.");
+  if (typeof sicaklik === "number" && !isNaN(sicaklik) && sicaklik <= 0) notlar.push("Sıcaklık (" + sicaklik + "°C): Soğuk havada akü zayıflar, antifriz donma riski, LPG geçişi zorlaşır, lastik basıncı düşer.");
+  return notlar;
+}
+
+function lambaAnaliziUret(seciliLambalar, yakit) {
+  const satirlar = [];
+  if (seciliLambalar.includes("lamba_yok")) return satirlar;
+  seciliLambalar.forEach(kod => {
+    if (kod === "motor_ariza") satirlar.push("• Motor Arıza: Oksijen sensörü, ateşleme, MAF/MAP, EGR/boğaz kirliği veya yakıt/LPG karışımı." + (yakit.includes("LPG") ? " LPG'de karışım/ateşleme sık tetikler." : "") + " Yapılacak: OBD kodu okut.");
+    if (kod === "aku_sarj") satirlar.push("• Akü / Şarj: Alternatör, kayış, akü/kutup/şase. Yapılacak: Şarj voltajı ölçtür.");
+    if (kod === "yag_basinci") satirlar.push("• Yağ Basıncı: Kritik! Ya
