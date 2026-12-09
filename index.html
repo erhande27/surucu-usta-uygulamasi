@@ -93,14 +93,15 @@
     <h2>1. Araç Bilgileri (2000–2026)</h2>
 
     <label>Marka / Model</label>
-    <input id="aracModel" type="text" placeholder="Örn: Toyota Corolla veya Renault T" />
+    <input id="aracModel" type="text" placeholder="Örn: 2006 Opel Corsa veya Renault T" />
 
     <label>Model Yılı (2000–2026)</label>
-    <input id="aracYil" type="number" min="2000" max="2026" value="2022" />
+    <input id="aracYil" type="number" min="2000" max="2026" value="2006" />
 
     <label>Yakıt / Aktarma Tipi</label>
     <select id="yakitTipi">
       <option>Benzin</option>
+      <option>Benzin &amp; LPG</option>
       <option>Dizel</option>
       <option>LPG</option>
       <option>Hibrit</option>
@@ -111,8 +112,8 @@
   <div class="kutu">
     <h2>2. Konu Seçimi</h2>
     <div class="sekme-satiri">
-      <button id="btnAriza" type="button" class="aktif" onclick="sekmeDegistir('ariza')">Arıza & Ses</button>
-      <button id="btnKaporta" type="button" onclick="sekmeDegistir('kaporta')">Kaporta & Hasar</button>
+      <button id="btnAriza" type="button" class="aktif" onclick="sekmeDegistir('ariza')">Arıza &amp; Ses</button>
+      <button id="btnKaporta" type="button" onclick="sekmeDegistir('kaporta')">Kaporta &amp; Hasar</button>
     </div>
 
     <div id="bolumAriza">
@@ -136,7 +137,7 @@
       <input type="file" accept="audio/*,image/*,video/*" multiple />
 
       <label>Kısa Not</label>
-      <textarea id="arizaNot" rows="2" placeholder="Duyduğun sesi veya durumu kısaca yaz..."></textarea>
+      <textarea id="arizaNot" rows="2" placeholder="Örn: Sağ ön tekerden seyir halinde cızırtı geliyor..."></textarea>
     </div>
 
     <div id="bolumKaporta" class="gizli">
@@ -185,6 +186,37 @@
       document.getElementById("bolumKaporta").classList.toggle("gizli", sekme !== "kaporta");
     }
 
+    function teknikAnalizUret(notMetni, kosul, sure, yil) {
+      const kucuk = notMetni.toLowerCase();
+      const maddeler = [];
+
+      const tekerVeyaSurtme = kucuk.includes("teker") || kucuk.includes("cızırtı") || kucuk.includes("cizirti") || kucuk.includes("sürtme") || kucuk.includes("surtme") || kucuk.includes("balata") || kucuk.includes("disk");
+
+      if (tekerVeyaSurtme) {
+        maddeler.push("• Fren balatası aşınma uyarısı / sac sürtmesi: Balata azaldığında veya sac tırnak diske değdiğinde ince metalik cızırtı duyulabilir; frene basınca ses değişip değişmediğine dikkat edilmeli.");
+        maddeler.push("• Fren disk sacı (toz kalkanı) veya yabancı cisim sürtmesi: Taş/kum kaçması ya da sacın hafif eğilmesi teker dönerken sürekli cızırtı yapabilir.");
+        maddeler.push("• Teker rulmanı veya davlumbaz/paçalık teması: Hızla artan uğultu/cızırtı rulman ihtimalini, gevşek plastik davlumbaz ise sürtme sesini gündeme getirir.");
+      }
+
+      if (kucuk.includes("tak") || kucuk.includes("tık") || kucuk.includes("tik") || kucuk.includes("lok") || kosul.includes("Kasis")) {
+        maddeler.push("• Ön takım / süspansiyon kontrolü: Z rot, rotil, salıncak burcu veya amortisör takozu boşlukları kasis ve bozuk yolda ses üretir.");
+      }
+
+      if (kucuk.includes("uğultu") || kucuk.includes("ugultu") || kucuk.includes("vınlama") || kucuk.includes("vinlama")) {
+        maddeler.push("• Rulman veya lastik diş yapısı: Hıza bağlı artan uğultuda teker rulmanı ve lastik kademelenmesi/diş durumu kontrol edilmelidir.");
+      }
+
+      if (maddeler.length === 0) {
+        maddeler.push("• Girilen '" + notMetni + "' notu ve '" + kosul + "' koşulu için ilgili bölgede (fren/teker çevresi, bağlantı sacları veya yürür aksam) sürtme, gevşeklik ve aşınma kontrolü yapılmalıdır.");
+      }
+
+      if (yil && yil <= 2012) {
+        maddeler.push("• Yaş faktörü (" + yil + " model): Eski yaşlı araçlarda burç, lastik, balata ve koruma saclarında korozyon/yıpranma ihtimali daha yüksektir.");
+      }
+
+      return "Ön Teknik Yorum (" + kosul + " / " + sure + "):\n" + maddeler.join("\n");
+    }
+
     function degerlendir() {
       const model = document.getElementById("aracModel").value.trim() || "Araç belirtilmedi";
       const yil = Number(document.getElementById("aracYil").value);
@@ -195,24 +227,29 @@
         return;
       }
 
+      const kosul = document.getElementById("arizaKosul").value;
+      const sure = document.getElementById("arizaSure").value;
       const notMetni = aktifSekme === "ariza"
         ? document.getElementById("arizaNot").value.trim()
-        : document.getElementById("kaportaNot").value.trim();
+        : (document.getElementById("kaportaBolge").value.trim() + " " + document.getElementById("kaportaNot").value.trim()).trim();
 
       let mesaj = "Araç: " + yil + " " + model + " (" + yakit + ")\n\n";
 
       if (!notMetni) {
-        mesaj += "Eksik bilgi nedeniyle seni yanıltacak kesin bir teşhis veya fiyat vermek istemiyorum. ";
-        mesaj += "Acelen varsa 'Usta ile Görüş', dönüş beklemek istersen 'Ustaya Gönder' butonunu kullanabilirsin.\n";
+        mesaj += "Sesin nereden geldiği ve nasıl duyulduğu yazılmadığı için yalnızca genel ihtimal söyleyebilirim. Hangi tekerden geldiğini ve frene basınca değişip değişmediğini yazarsan yorumu daraltabilirim.\n\n";
       } else {
-        mesaj += "Girilen nota göre ön fikir oluştu; ancak kesin tespit için fiziksel kontrol şarttır.\n";
+        mesaj += teknikAnalizUret(notMetni, kosul, sure, yil) + "\n\n";
+      }
+
+      if (yakit.includes("LPG")) {
+        mesaj += "Yakıt Notu (LPG): LPG'li araçlarda gaz/benzin geçişi veya rölanti/çekiş dalgalanması varsa ateşleme ve LPG sistemi ayrı değerlendirilmelidir.\n\n";
       }
 
       if (yakit === "Hibrit" || yakit === "Elektrikli") {
-        mesaj += "Not: Hibrit/Elektrikli araçlarda yüksek voltaj, batarya ve elektronik sistemlere rastgele müdahale edilmemeli, yetkili/uzman ustaya danışılmalıdır.\n";
+        mesaj += "Not: Hibrit/Elektrikli araçlarda yüksek voltaj, batarya ve elektronik sistemlere rastgele müdahale edilmemeli, yetkili/uzman ustaya danışılmalıdır.\n\n";
       }
 
-      mesaj += "Risk notu: İhmal edilen ses, sürtme veya hiza bozuklukları zamanla bağlı parçalara zarar verebilir veya sürüş güvenliğini etkileyebilir.";
+      mesaj += "Risk notu: Teker ve fren çevresindeki sürtme veya cızırtı sesleri disk çizilmesine, balatanın bitmesine veya sürüş güvenliği riskine yol açabilir; vakit kaybetmeden liftte kontrol ettirmelisin.";
 
       document.getElementById("sonucKutu").classList.remove("gizli");
       document.getElementById("sonucYazi").textContent = mesaj;
