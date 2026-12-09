@@ -7,7 +7,7 @@
   <style>
     body {
       font-family: Arial, sans-serif;
-      max-width: 680px;
+      max-width: 720px;
       margin: 20px auto;
       padding: 0 14px;
       background: #f4f6f9;
@@ -93,7 +93,7 @@
     <h2>1. Araç Bilgileri (2000–2026)</h2>
 
     <label>Marka / Model</label>
-    <input id="aracModel" type="text" placeholder="Örn: 2006 Opel Corsa veya Renault T" />
+    <input id="aracModel" type="text" placeholder="Örn: 2006 Opel Corsa, Renault T veya çekici/dorse" />
 
     <label>Model Yılı (2000–2026)</label>
     <input id="aracYil" type="number" min="2000" max="2026" value="2006" />
@@ -137,7 +137,7 @@
       <input type="file" accept="audio/*,image/*,video/*" multiple />
 
       <label>Kısa Not</label>
-      <textarea id="arizaNot" rows="2" placeholder="Örn: Sağ ön tekerden seyir halinde cızırtı geliyor..."></textarea>
+      <textarea id="arizaNot" rows="2" placeholder="Örn: Tekerden cızırtı, klima soğutmuyor, rölanti titriyor, hava kaçağı..."></textarea>
     </div>
 
     <div id="bolumKaporta" class="gizli">
@@ -186,35 +186,67 @@
       document.getElementById("bolumKaporta").classList.toggle("gizli", sekme !== "kaporta");
     }
 
-    function teknikAnalizUret(notMetni, kosul, sure, yil) {
-      const kucuk = notMetni.toLowerCase();
+    function icerir(metin, kelimeler) {
+      return kelimeler.some(k => metin.includes(k));
+    }
+
+    function teknikAnalizUret(notMetni, kosul, sure, yil, yakit, model) {
+      const k = (notMetni + " " + model).toLowerCase();
       const maddeler = [];
 
-      const tekerVeyaSurtme = kucuk.includes("teker") || kucuk.includes("cızırtı") || kucuk.includes("cizirti") || kucuk.includes("sürtme") || kucuk.includes("surtme") || kucuk.includes("balata") || kucuk.includes("disk");
-
-      if (tekerVeyaSurtme) {
-        maddeler.push("• Fren balatası aşınma uyarısı / sac sürtmesi: Balata azaldığında veya sac tırnak diske değdiğinde ince metalik cızırtı duyulabilir; frene basınca ses değişip değişmediğine dikkat edilmeli.");
-        maddeler.push("• Fren disk sacı (toz kalkanı) veya yabancı cisim sürtmesi: Taş/kum kaçması ya da sacın hafif eğilmesi teker dönerken sürekli cızırtı yapabilir.");
-        maddeler.push("• Teker rulmanı veya davlumbaz/paçalık teması: Hızla artan uğultu/cızırtı rulman ihtimalini, gevşek plastik davlumbaz ise sürtme sesini gündeme getirir.");
+      // 1. Teker, fren, cızırtı ve sürtme
+      if (icerir(k, ["teker", "cızırtı", "cizirti", "sürtme", "surtme", "balata", "disk", "fren", "kaliper"]) || kosul.includes("Frende")) {
+        maddeler.push("• Fren ve teker çevresi (cızırtı / sürtme / fren): Balata aşınma/sac tırnağı sürtmesi, fren disk sacı (toz kalkanı) eğilmesi/taş sıkışması veya gevşek plastik davlumbaz teması incelenmelidir. Frene basınca sesin değişip değişmemesi önemli ipucudur.");
       }
 
-      if (kucuk.includes("tak") || kucuk.includes("tık") || kucuk.includes("tik") || kucuk.includes("lok") || kosul.includes("Kasis")) {
-        maddeler.push("• Ön takım / süspansiyon kontrolü: Z rot, rotil, salıncak burcu veya amortisör takozu boşlukları kasis ve bozuk yolda ses üretir.");
+      // 2. Uğultu / rulman / lastik
+      if (icerir(k, ["uğultu", "ugultu", "vınlama", "vinlama", "rulman", "lastik", "balans", "rot"])) {
+        maddeler.push("• Rulman, lastik ve rot/balans: Hıza bağlı artan uğultu veya vınlamada teker rulmanı, lastik diş kademelenmesi/basıncı ve rot-balans ayarı kontrol edilmelidir.");
       }
 
-      if (kucuk.includes("uğultu") || kucuk.includes("ugultu") || kucuk.includes("vınlama") || kucuk.includes("vinlama")) {
-        maddeler.push("• Rulman veya lastik diş yapısı: Hıza bağlı artan uğultuda teker rulmanı ve lastik kademelenmesi/diş durumu kontrol edilmelidir.");
+      // 3. Alt takım ve direksiyon
+      if (icerir(k, ["tak", "tık", "tik", "lok", "ön takım", "on takim", "alt takım", "alt takim", "direksiyon", "amortisör", "amortisor", "rotil", "salıncak", "salincak", "z rot", "boşluk", "bosluk"]) || kosul.includes("Kasis")) {
+        maddeler.push("• Alt takım ve direksiyon: Kasis veya bozuk yolda gelen tak/tık/lok seslerinde Z rot, rotil, salıncak burçları, amortisör/takozu ve direksiyon mafsal/kutu boşlukları lifte kontrol edilmelidir.");
+      }
+
+      // 4. Motor, rölanti, çekiş ve yakıt/LPG
+      if (icerir(k, ["motor", "rölanti", "rolanti", "tekle", "çekiş", "cekis", "gaz", "devir", "stop", "duman", "egzoz", "lpg", "benzin", "dizel", "enjektör", "enjektor", "turbo"]) || kosul.includes("Rölantide") || kosul.includes("Yükte")) {
+        maddeler.push("• Motor, rölanti ve çekiş: Tekleme, dalgalı rölanti veya çekiş kaybında ateşleme (buji/bobin), hava/vakum kaçakları, sensör/boğaz kirliği ve yakıt/LPG besleme basıncı kontrol edilmelidir.");
+      }
+
+      // 5. Klima ve ısıtma
+      if (icerir(k, ["klima", "soğut", "sogut", "kalorifer", "ısıt", "isit", "kompresör", "kompresor", "gaz", "fan", "üfle", "ufle"])) {
+        maddeler.push("• Klima ve kalorifer: Soğutmama durumunda klima gaz seviyesi/kaçağı, kompresör devreye girme durumu ve polen/hava akışı; ısıtmama durumunda kalorifer peteği, termostat ve su devri kontrol edilmelidir.");
+      }
+
+      // 6. Elektrik, akü, şarj ve ikaz lambaları
+      if (icerir(k, ["akü", "aku", "şarj", "sarj", "marş", "mars", "elektrik", "lamba", "arıza ışığı", "ariza isigi", "ikaz", "sigorta", "sensör", "sensor", "far", "cam"]) || kosul.includes("şarj")) {
+        maddeler.push("• Elektrik, akü ve şarj: Marş/şarj sorunları veya ikaz lambalarında akü sağlığı, alternatör şarj voltajı, şase/kablo bağlantıları ve arıza kodu okuma işlemi yapılmalıdır.");
+      }
+
+      // 7. Yağ, su, antifriz ve sıvı kaçağı
+      if (icerir(k, ["yağ", "yag", "su", "antifriz", "kaçak", "kacak", "damla", "sızıntı", "sizinti", "hararet", "radyatör", "radyator", "hortum"])) {
+        maddeler.push("• Sıvı kaçakları ve hararet: Yağ, antifriz veya su sızıntısında kepe/hortum/radyatör/conta kaçakları ve sıvı seviyeleri kontrol edilmeli; hararet yükselirse araç bekletilmeden durdurulmalıdır.");
+      }
+
+      // 8. Ağır vasıta (hava, fren, dorse, şanzıman, retarter)
+      if (icerir(k, ["tır", "tir", "kamyon", "çekici", "cekici", "dorse", "hava", "kompresör", "ebs", "abs", "şanzıman", "sanziman", "retarder", "dorse freni", "dingil", "körük", "koruk"])) {
+        maddeler.push("• Ağır vasıta / dorse sistemleri: Hava basıncı düşüşü/kaçak sesi, hava körükleri, fren/EBS/ABS uyarıları veya vites/şanzıman/retarder tepkilerinde çekici-dorse hava hatları, valfler ve arıza kodları öncelikli kontrol edilmelidir.");
       }
 
       if (maddeler.length === 0) {
-        maddeler.push("• Girilen '" + notMetni + "' notu ve '" + kosul + "' koşulu için ilgili bölgede (fren/teker çevresi, bağlantı sacları veya yürür aksam) sürtme, gevşeklik ve aşınma kontrolü yapılmalıdır.");
+        maddeler.push("• Genel kontrol: '" + notMetni + "' ifadesi ve '" + kosul + "' koşulu için sesin/sorunun geldiği bölge (teker/fren, alt takım, motor bölmesi veya tesisat) fiziki ve görsel olarak kontrol edilmelidir.");
       }
 
       if (yil && yil <= 2012) {
-        maddeler.push("• Yaş faktörü (" + yil + " model): Eski yaşlı araçlarda burç, lastik, balata ve koruma saclarında korozyon/yıpranma ihtimali daha yüksektir.");
+        maddeler.push("• Yaş / yıpranma notu (" + yil + " model): Bu yaş grubundaki araçlarda burç, lastik, hortum, koruma sacı ve bağlantı parçalarında eskime/korozyon ihtimali daha yüksektir.");
       }
 
-      return "Ön Teknik Yorum (" + kosul + " / " + sure + "):\n" + maddeler.join("\n");
+      if (yakit.includes("LPG")) {
+        maddeler.push("• LPG sistemi notu: Benzin ve LPG arasındaki geçişlerde fark olup olmadığına bakılmalı; rölanti/çekiş sorunu sadece LPG'de veya her iki yakıtta da oluyorsa buna göre ayırıcı kontrol yapılmalıdır.");
+      }
+
+      return "Ön Teknik Yorum (" + kosul + " / " + sure + "):\n" + maddeler.join("\n\n");
     }
 
     function degerlendir() {
@@ -236,20 +268,16 @@
       let mesaj = "Araç: " + yil + " " + model + " (" + yakit + ")\n\n";
 
       if (!notMetni) {
-        mesaj += "Sesin nereden geldiği ve nasıl duyulduğu yazılmadığı için yalnızca genel ihtimal söyleyebilirim. Hangi tekerden geldiğini ve frene basınca değişip değişmediğini yazarsan yorumu daraltabilirim.\n\n";
+        mesaj += "Detay yazılmadığı için yalnızca seçilen koşula göre genel bakış sunuluyor. Sesin/sorunun nereden geldiğini, ne zaman arttığını ve nasıl değiştiğini yazarsan yorum daha netleşir.\n\n";
       } else {
-        mesaj += teknikAnalizUret(notMetni, kosul, sure, yil) + "\n\n";
-      }
-
-      if (yakit.includes("LPG")) {
-        mesaj += "Yakıt Notu (LPG): LPG'li araçlarda gaz/benzin geçişi veya rölanti/çekiş dalgalanması varsa ateşleme ve LPG sistemi ayrı değerlendirilmelidir.\n\n";
+        mesaj += teknikAnalizUret(notMetni, kosul, sure, yil, yakit, model) + "\n\n";
       }
 
       if (yakit === "Hibrit" || yakit === "Elektrikli") {
-        mesaj += "Not: Hibrit/Elektrikli araçlarda yüksek voltaj, batarya ve elektronik sistemlere rastgele müdahale edilmemeli, yetkili/uzman ustaya danışılmalıdır.\n\n";
+        mesaj += "Yüksek voltaj uyarısı: Hibrit/Elektrikli araçlarda yüksek voltaj ve batarya/elektronik hatlarına yetkisiz müdahale edilmemeli, uzman ustaya danışılmalıdır.\n\n";
       }
 
-      mesaj += "Risk notu: Teker ve fren çevresindeki sürtme veya cızırtı sesleri disk çizilmesine, balatanın bitmesine veya sürüş güvenliği riskine yol açabilir; vakit kaybetmeden liftte kontrol ettirmelisin.";
+      mesaj += "Risk notu: Fren, direksiyon, teker, hararet veya hava/fren sistemlerindeki belirtiler güvenlik riski doğurabilir; kesin tespit için ustaya fiziksel kontrol yaptır.";
 
       document.getElementById("sonucKutu").classList.remove("gizli");
       document.getElementById("sonucYazi").textContent = mesaj;
