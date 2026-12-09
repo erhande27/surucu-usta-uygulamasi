@@ -32,7 +32,7 @@ export default {
       if (!kullaniciMetni.trim()) return json({ hata: "Boş istek" }, 400);
 
       if (!env.GEMINI_API_KEY) {
-        return json({ hata: "GEMINI_API_KEY tanımlı değil" }, 500);
+        return json({ hata: "AQ.Ab8RN6L5M5HCZRpwiu7CiEvbBqRvSoDtf6ibYxWO334-IaC5ug" }, 500);
       }
 
       const model = env.GEMINI_MODEL || "gemini-2.5-flash";
