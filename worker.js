@@ -31,11 +31,7 @@ export default {
       const kullaniciMetni = String(body.metin || "").slice(0, 3000);
       if (!kullaniciMetni.trim()) return json({ hata: "Boş istek" }, 400);
 
-      if (!env.GEMINI_API_KEY) {
-  return json({ hata: "GEMINI_API_KEY tanımlı değil (env boş)" }, 500);
-}
-
-
+      // Model adını Cloudflare'de GEMINI_MODEL değişkeniyle de değiştirebilirsin (kod değiştirmeden).
       const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
