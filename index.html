@@ -466,6 +466,434 @@ const OBD_SOZLUK = {
 };
 
 /* ============================================================
+   GENİŞLETİLMİŞ OBD-II KOD SÖZLÜĞÜ
+   Biçim: [kod, açıklama, deneyim (isteğe bağlı), kapsam: "dizel" | "benzin" | "hibrit" (isteğe bağlı)]
+   Yukarıdaki kayıtlar korunur; buradakiler yalnızca eksikleri doldurur.
+   ============================================================ */
+const OBD_EK = [
+  /* --- Eksantrik / zamanlama (VVT) --- */
+  ["P0010","Eksantrik Mili Konumlandırma Aktüatörü A (Emme) Devre Arızası, Bank 1: VVT/VANOS solenoid valfi, kablo veya ECU.","Önce yağ seviyesi ve kalitesi, sonra VVT valfi ve soketi kontrol edilir."],
+  ["P0011","Eksantrik Mili Zamanlaması A Aşırı Avans, Bank 1: VVT valfi, düşük/kirli yağ veya zamanlama zinciri gerginliği.","Yağ değişimi ve VVT valf filtresi temizliği sık çözümdür."],
+  ["P0012","Eksantrik Mili Zamanlaması A Aşırı Geri, Bank 1: VVT valfi, yağ basıncı/kalitesi veya zincir uzaması.","Yağ değişimi ve VVT valf filtresi temizliği sık çözümdür."],
+  ["P0013","Eksantrik Mili Konumlandırma Aktüatörü B (Egzoz) Devre Arızası, Bank 1: VVT solenoid valfi veya kablo."],
+  ["P0014","Eksantrik Mili Zamanlaması B Aşırı Avans, Bank 1: egzoz VVT valfi, yağ veya zincir."],
+  ["P0015","Eksantrik Mili Zamanlaması B Aşırı Geri, Bank 1: egzoz VVT valfi, yağ veya zincir."],
+  ["P0016","Krank–Eksantrik Mili Konum Korelasyonu, Bank 1 Sensör A: zamanlama zinciri/triger atlaması veya uzaması, VVT veya sensör.","Zincir uzaması yaygın nedendir; kodla birlikte zincir sesi varsa gecikmeden servis gerekir."],
+  ["P0017","Krank–Eksantrik Mili Konum Korelasyonu, Bank 1 Sensör B: zamanlama zinciri/triger, VVT veya sensör."],
+  ["P0018","Krank–Eksantrik Mili Konum Korelasyonu, Bank 2 Sensör A: zamanlama zinciri/triger, VVT veya sensör."],
+  ["P0019","Krank–Eksantrik Mili Konum Korelasyonu, Bank 2 Sensör B: zamanlama zinciri/triger, VVT veya sensör."],
+  ["P0020","Eksantrik Mili Konumlandırma Aktüatörü A Devre Arızası, Bank 2: VVT solenoid valfi veya kablo."],
+  ["P0021","Eksantrik Mili Zamanlaması A Aşırı Avans, Bank 2: VVT valfi, yağ veya zincir."],
+  ["P0022","Eksantrik Mili Zamanlaması A Aşırı Geri, Bank 2: VVT valfi, yağ veya zincir."],
+  /* --- Oksijen sensörü ısıtıcıları, turbo, MAP/MAF korelasyonu --- */
+  ["P0030","Oksijen Sensörü Isıtıcı Kontrol Devresi, Bank 1 Sensör 1: ısıtıcı, sigorta/röle veya kablo."],
+  ["P0031","Oksijen Sensörü Isıtıcı Devresi Düşük, Bank 1 Sensör 1: ısıtıcı veya kablo."],
+  ["P0032","Oksijen Sensörü Isıtıcı Devresi Yüksek, Bank 1 Sensör 1: ısıtıcı veya kablo."],
+  ["P0036","Oksijen Sensörü Isıtıcı Kontrol Devresi, Bank 1 Sensör 2: ısıtıcı, sigorta/röle veya kablo."],
+  ["P0037","Oksijen Sensörü Isıtıcı Devresi Düşük, Bank 1 Sensör 2: ısıtıcı veya kablo."],
+  ["P0038","Oksijen Sensörü Isıtıcı Devresi Yüksek, Bank 1 Sensör 2: ısıtıcı veya kablo."],
+  ["P0045","Turbo/Süper Şarj Basınç Kontrol Solenoidi A Devre Arızası: solenoid, kablo veya aktüatör."],
+  ["P0046","Turbo/Süper Şarj Basınç Kontrol Solenoidi A Aralık/Performans: VGT/aktüatör takılı veya vakum kaçağı."],
+  ["P0047","Turbo/Süper Şarj Basınç Kontrol Solenoidi A Düşük: solenoid veya kablo."],
+  ["P0048","Turbo/Süper Şarj Basınç Kontrol Solenoidi A Yüksek: solenoid veya kablo."],
+  ["P0049","Turbo Türbin Aşırı Hız: turbo hasarı, basınç kontrolü veya ECU."],
+  ["P0068","MAP/MAF – Gaz Kelebeği Konumu Korelasyonu: emme kaçağı, MAP/MAF sensörü veya gaz kelebeği gövdesi."],
+  /* --- Yakıt basıncı / sistemi --- */
+  ["P0087","Yakıt Rayı/Sistem Basıncı Çok Düşük: yakıt pompası, yakıt filtresi, basınç regülatörü veya yakıt kaçağı.","Önce yakıt miktarı ve filtre; dizelde yüksek basınç pompası ve enjektör dönüşleri de kontrol edilir."],
+  ["P0088","Yakıt Rayı/Sistem Basıncı Çok Yüksek: basınç regülatörü/sensörü veya dönüş hattı tıkanıklığı.","Basınç sensörü ve regülatör birlikte ölçülmeli."],
+  ["P0089","Yakıt Basınç Regülatörü Performansı: regülatör, yakıt pompası veya basınç sensörü."],
+  ["P0093","Yakıt Sisteminde Büyük Kaçak: hortum/rakor, enjektör sızıntısı veya pompa.","Yakıt kokusu veya sızıntı varsa güvenlik riski vardır; geciktirmeyin."],
+  ["P0094","Yakıt Sisteminde Küçük Kaçak: hortum/rakor veya enjektör sızıntısı."],
+  /* --- Sıcaklık / yakıt trim --- */
+  ["P0125","Kapalı Çevrim İçin Yetersiz Soğutma Suyu Sıcaklığı: termostat açık kalmış veya sıcaklık sensörü.","Isınmakta gecikme ve yüksek yakıt tüketimi eşlik edebilir."],
+  ["P0126","Kararlı Çalışma İçin Yetersiz Soğutma Suyu Sıcaklığı: termostat veya sıcaklık sensörü."],
+  ["P0127","Emme Havası Sıcaklığı Çok Yüksek: IAT sensörü veya sıcak hava emişi."],
+  ["P0168","Yakıt Sıcaklığı Çok Yüksek: yakıt sıcaklık sensörü veya yakıt hattı ısınması."],
+  ["P0169","Yanlış Yakıt Bileşimi: kötü/uygunsuz yakıt veya yakıt kompozisyon sensörü."],
+  ["P0170","Yakıt Trim Arızası, Bank 1: emme kaçağı, yakıt basıncı, MAF veya oksijen sensörü."],
+  ["P0173","Yakıt Trim Arızası, Bank 2: emme kaçağı, yakıt basıncı, MAF veya oksijen sensörü."],
+  ["P0174","Sistem Çok Fakir, Bank 2: emme kaçağı, düşük yakıt basıncı, kirli MAF veya enjektör.","Önce vakum kaçağı aranmalı; Bank 1 ile birlikte geliyorsa MAF/yakıt basıncı şüphelidir."],
+  ["P0175","Sistem Çok Zengin, Bank 2: damlatan enjektör, yüksek yakıt basıncı veya tıkalı hava filtresi."],
+  ["P0196","Motor Yağı Sıcaklık Sensörü Aralık/Performans: sensör veya kablo."],
+  ["P0197","Motor Yağı Sıcaklık Sensörü Düşük: sensör veya kablo."],
+  ["P0198","Motor Yağı Sıcaklık Sensörü Yüksek: sensör veya kablo."],
+  /* --- Enjektör / yakıt pompası / motor koruma --- */
+  ["P0200","Enjektör Devre Arızası: enjektör, kablo/soket veya ECU sürücüsü."],
+  ["P0215","Motor Stop Solenoidi Arızası: stop solenoidi, kablo veya sigorta.","","dizel"],
+  ["P0216","Enjeksiyon Zamanlama Kontrol Devresi Arızası: zamanlama aktüatörü, kablo veya ECU.","","dizel"],
+  ["P0217","Motor Aşırı Isınma Durumu: soğutma suyu eksik/kaçak, termostat, fan/rölesi, radyatör, devirdaim pompası veya kafa contası.","Aracı güvenli yerde durdurun; motor soğumadan kapak açmayın. Tekrarlayan ısınmada kafa contası sorgulanmalı."],
+  ["P0218","Şanzıman Aşırı Isınma Durumu: şanzıman yağı seviyesi/kalitesi, soğutucu veya aşırı yük."],
+  ["P0219","Motor Aşırı Devir Durumu: aşırı devir/vites düşürme; kontrol sistemi kaydı."],
+  ["P0230","Yakıt Pompası Birincil Devre Arızası: yakıt pompası, röle/sigorta veya kablo.","Marş dönüp çalışmama ile birlikteyse röle ve sigorta ilk bakılacak yerdir."],
+  ["P0231","Yakıt Pompası İkincil Devre Düşük: pompa rölesi, kablo veya pompa."],
+  ["P0232","Yakıt Pompası İkincil Devre Yüksek: pompa rölesi, kablo veya pompa."],
+  ["P0233","Yakıt Pompası İkincil Devre Kesintili: soket temassızlığı veya pompa."],
+  ["P0234","Turbo/Süper Şarj Aşırı Basınç Durumu: wastegate/VGT takılı, basınç kontrol valfi veya vakum hattı.","Aşırı basınçta araç güç kısıtlama (limp) moduna girer; vakum hortumları ve aktüatör kontrol edilmeli."],
+  ["P0243","Wastegate Solenoidi A Arızası: solenoid, kablo veya vakum hattı."],
+  ["P0244","Wastegate Solenoidi A Aralık/Performans: aktüatör takılı veya vakum kaçağı."],
+  ["P0245","Wastegate Solenoidi A Düşük: solenoid veya kablo."],
+  ["P0246","Wastegate Solenoidi A Yüksek: solenoid veya kablo."],
+  ["P0251","Enjeksiyon Pompası Doz Kontrolü A Arızası: yakıt pompası dozaj elemanı veya kablo.","","dizel"],
+  /* --- Tekleme / ateşleme --- */
+  ["P0313","Teklemesi – Yakıt Seviyesi Düşük: depoda yakıt azlığı teklemeye yol açmış olabilir."],
+  ["P0314","Tek Silindir Teklemesi (silindir belirtilmemiş): buji/bobin, enjektör veya kompresyon."],
+  ["P0315","Krank Mili Konum Sistemi Varyasyonu Öğrenilmedi: akü/ECU sıfırlaması sonrası öğrenme gerekebilir veya sensör/tabla sorunu."],
+  ["P0316","Çalıştırmanın İlk 1000 Devrinde Tekleme: soğuk çalıştırmada buji/bobin, yakıt veya sensör."],
+  ["P0320","Ateşleme/Devir Giriş Devresi Arızası: devir sensörü, kablo veya ECU."],
+  ["P0321","Ateşleme/Devir Giriş Devresi Aralık/Performans: devir sensörü veya tabla."],
+  ["P0322","Ateşleme/Devir Giriş Sinyali Yok: devir sensörü veya kablo."],
+  ["P0323","Ateşleme/Devir Giriş Devresi Kesintili: sensör veya soket temassızlığı."],
+  ["P0350","Ateşleme Bobini Birincil/İkincil Devre Arızası: bobin, soket/kablo veya ECU çıkışı.","","benzin"],
+  /* --- Kızdırma bujisi (dizel) --- */
+  ["P0380","Kızdırma Bujisi/Isıtıcı Devresi A Arızası: kızdırma bujisi rölesi, kablo veya modül.","Soğukta zor çalışma ve beyaz duman görülebilir; buji dirençleri tek tek ölçülür.","dizel"],
+  ["P0381","Kızdırma Bujisi Gösterge Lambası Devre Arızası: gösterge lambası, kablo veya modül.","","dizel"],
+  ["P0382","Kızdırma Bujisi/Isıtıcı Devresi B Arızası: kızdırma bujisi rölesi, kablo veya modül.","","dizel"],
+  ["P0670","Kızdırma Bujisi Kontrol Modülü Devre Arızası: modül, sigorta veya kablo.","","dizel"],
+  /* --- EGR, ikincil hava, katalizör --- */
+  ["P0400","EGR Akış Arızası: EGR valfi, kanal kurumu veya vakum/elektrik devresi."],
+  ["P0402","EGR Akışı Aşırı: EGR valfi açık takılı veya sensör."],
+  ["P0403","EGR Solenoid Devre Arızası: EGR valfi/solenoid veya kablo."],
+  ["P0404","EGR Aralık/Performans: EGR valfi kurum tutmuş veya takılı."],
+  ["P0405","EGR Sensörü A Düşük: EGR pozisyon sensörü veya kablo."],
+  ["P0406","EGR Sensörü A Yüksek: EGR pozisyon sensörü veya kablo."],
+  ["P0410","İkincil Hava Enjeksiyon Sistemi Arızası: pompa, valf veya hortum."],
+  ["P0411","İkincil Hava Enjeksiyon Sistemi Yanlış Akış: pompa, valf veya tıkanık kanal."],
+  ["P0421","Isınma Katalitiği Verimi Düşük, Bank 1: katalizör, oksijen sensörü veya egzoz kaçağı."],
+  ["P0430","Katalitik Verimi Düşük, Bank 2: katalizör, oksijen sensörü veya egzoz kaçağı.","En ucuz adım oksijen sensörü ve egzoz kaçağı kontrolüdür; katalizör pahalıdır."],
+  /* --- EVAP --- */
+  ["P0440","Buharlaşma (EVAP) Sistemi Arızası: kapak, hortum, valf veya karbon kutusu.","","benzin"],
+  ["P0441","EVAP Yanlış Boşaltma (Purge) Akışı: purge valfi veya hortum.","","benzin"],
+  ["P0442","EVAP Küçük Kaçak: yakıt kapağı/contası, hortum, purge veya havalandırma valfi.","Önce yakıt kapağını sıkıp contasına bakın; kod birkaç sürüşte silinebilir.","benzin"],
+  ["P0443","EVAP Purge Valfi Devre Arızası: purge valfi, kablo veya sigorta.","","benzin"],
+  ["P0444","EVAP Purge Valfi Devresi Açık: valf veya kablo.","","benzin"],
+  ["P0445","EVAP Purge Valfi Devresi Kısa: valf veya kablo.","","benzin"],
+  ["P0446","EVAP Havalandırma (Vent) Valfi Devre Arızası: valf, kablo veya karbon kutusu.","","benzin"],
+  ["P0447","EVAP Havalandırma Valfi Devresi Açık: valf veya kablo.","","benzin"],
+  ["P0448","EVAP Havalandırma Valfi Devresi Kısa: valf veya kablo.","","benzin"],
+  ["P0449","EVAP Havalandırma Valfi/Solenoid Arızası: valf veya kablo.","","benzin"],
+  ["P0455","EVAP Büyük Kaçak: yakıt kapağı takılı değil/conta, hortum, purge veya vent valfi.","Yakıt kapağı kontrolü çoğu zaman ilk ve en ucuz adımdır.","benzin"],
+  ["P0456","EVAP Çok Küçük Kaçak: kapak contası, hortum veya valf.","","benzin"],
+  ["P0457","EVAP Kaçak (Yakıt Kapağı Gevşek/Takılı Değil): kapak yerine takılmalı, conta kontrol edilmeli.","","benzin"],
+  /* --- Soğutma fanı --- */
+  ["P0480","Soğutma Fanı 1 Kontrol Devresi Arızası: fan rölesi, sigorta, fan motoru veya kablo.","Hararet riskine yol açar; fan kontrol edilmeden uzun yola çıkılmamalı."],
+  ["P0481","Soğutma Fanı 2 Kontrol Devresi Arızası: fan rölesi, sigorta, fan motoru veya kablo."],
+  ["P0482","Soğutma Fanı 3 Kontrol Devresi Arızası: fan rölesi, sigorta, fan motoru veya kablo."],
+  ["P0483","Soğutma Fanı Mantık Kontrolü Arızası: fan çalışmıyor/yavaş, röle veya motor."],
+  ["P0484","Soğutma Fanı Devresi Aşırı Akım: fan motoru sıkışmış/yıpranmış veya kablo."],
+  ["P0485","Soğutma Fanı Güç/Şase Devre Arızası: sigorta, röle, şase veya kablo."],
+  /* --- Hız, rölanti, yardımcı girişler --- */
+  ["P0500","Araç Hız Sensörü A Arızası: hız sensörü, kablo veya ABS/şanzıman sinyali."],
+  ["P0501","Araç Hız Sensörü A Aralık/Performans: sensör, tekerlek ölçüsü veya sinyal hattı."],
+  ["P0502","Araç Hız Sensörü A Düşük Giriş: sensör veya kablo."],
+  ["P0503","Araç Hız Sensörü A Kesintili/Düzensiz: sensör veya soket temassızlığı."],
+  ["P0505","Rölanti Kontrol Sistemi Arızası: gaz kelebeği kirli, rölanti valfi, emme kaçağı veya sensör.","Gaz kelebeği temizliği ve rölanti uyarlama (adaptasyon) çoğu zaman çözer."],
+  ["P0506","Rölanti Devri Beklenenden Düşük: kirli gaz kelebeği/rölanti valfi, emme kaçağı veya yük.","Gaz kelebeği temizliği ve emme kaçağı kontrolü ilk adımdır."],
+  ["P0507","Rölanti Devri Beklenenden Yüksek: emme kaçağı, rölanti valfi veya gaz kelebeği."],
+  ["P0510","Kapalı Gaz Konum Anahtarı Arızası: gaz konum anahtarı veya kablo."],
+  ["P0511","Rölanti Kontrol Devresi Arızası: rölanti valfi, kablo veya ECU."],
+  ["P0512","Marş Talep Devresi Arızası: kontak, marş rölesi veya kablo."],
+  ["P0513","Geçersiz İmmobilizer Anahtarı: anahtar/transponder, immobilizer modülü veya anten."],
+  ["P0520","Motor Yağ Basıncı Sensörü/Anahtarı Devre Arızası: sensör, kablo veya soket."],
+  ["P0521","Motor Yağ Basıncı Sensörü Aralık/Performans: sensör veya gerçek basınç sorunu."],
+  ["P0522","Motor Yağ Basıncı Sensörü Düşük Voltaj: sensör, kablo veya gerçekten düşük basınç.","Yağ seviyesi önce kontrol edilmeli; gösterge lambası da yanıyorsa motoru durdurun."],
+  ["P0523","Motor Yağ Basıncı Sensörü Yüksek Voltaj: sensör veya kablo."],
+  ["P0524","Motor Yağ Basıncı Çok Düşük: yağ eksikliği, yağ pompası, yatak aşınması veya sensör.","Kritik: motoru çalıştırmaya devam etmeyin; yağ seviyesi ve basıncı ölçülmeli."],
+  ["P0534","Klima Soğutucu Gaz Kaybı: gaz eksik/kaçak, basınç sensörü veya kompresör."],
+  ["P0560","Sistem Voltajı Arızası: akü, alternatör veya kablo."],
+  ["P0561","Sistem Voltajı Kararsız: alternatör/regülatör, akü kutup başı veya şase."],
+  ["P0563","Sistem Voltajı Yüksek: alternatör regülatörü veya akü bağlantısı.","Alternatör şarj voltajı ölçülmeli (genelde 13.8–14.5 V aralığında olması beklenir)."],
+  ["P0571","Fren Anahtarı A (Stop Lambası/Hız Sabitleyici) Devre Arızası: fren pedalı anahtarı veya kablo."],
+  ["P0572","Fren Anahtarı A Düşük: pedal anahtarı veya kablo."],
+  ["P0573","Fren Anahtarı A Yüksek: pedal anahtarı veya kablo."],
+  /* --- Bilgisayar ve çıkış devreleri --- */
+  ["P0600","Seri Haberleşme Hattı Arızası: modüller arası iletişim, kablo veya ECU."],
+  ["P0601","ECM/PCM Dahili Bellek Sağlama (Checksum) Hatası: ECU yazılımı veya ECU arızası."],
+  ["P0602","Kontrol Modülü Programlama Hatası: ECU yazılımı/kodlaması eksik veya hatalı."],
+  ["P0603","ECM/PCM KAM (Hafıza) Hatası: akü bağlantısı kopması veya ECU."],
+  ["P0604","ECM/PCM RAM Hatası: ECU arızası."],
+  ["P0605","ECM/PCM ROM Hatası: ECU arızası veya yazılım."],
+  ["P0606","ECM/PCM İşlemci Arızası: ECU arızası, besleme/şase veya yazılım.","Önce akü voltajı ve şase bağlantıları kontrol edilir; modül değişimi son adımdır."],
+  ["P0607","Kontrol Modülü Performansı: ECU veya besleme/şase."],
+  ["P0610","Araç Seçenekleri (Kodlama) Uyumsuzluğu: ECU kodlaması veya yanlış parça."],
+  ["P0615","Marş Rölesi Devre Arızası: marş rölesi, kablo veya sigorta."],
+  ["P0616","Marş Rölesi Devresi Düşük: röle veya kablo."],
+  ["P0617","Marş Rölesi Devresi Yüksek: röle veya kablo."],
+  ["P0620","Alternatör Kontrol Devresi Arızası: alternatör, regülatör veya kablo."],
+  ["P0621","Alternatör Lamba (L) Kontrol Devresi Arızası: alternatör, kablo veya gösterge."],
+  ["P0622","Alternatör Alan (F) Kontrol Devresi Arızası: alternatör/regülatör veya kablo."],
+  ["P0627","Yakıt Pompası A Kontrol Devresi Açık: pompa, röle veya kablo."],
+  ["P0628","Yakıt Pompası A Kontrol Devresi Düşük: pompa, röle veya kablo."],
+  ["P0629","Yakıt Pompası A Kontrol Devresi Yüksek: pompa, röle veya kablo."],
+  ["P0630","VIN Programlanmamış/Uyumsuz: ECU değişiminden sonra şasi numarası yazılmamış."],
+  ["P0633","İmmobilizer Anahtarı Programlanmamış: yeni anahtar/ECU tanıtılmamış."],
+  ["P0638","Gaz Kelebeği Aktüatör Kontrol Aralığı/Performansı, Bank 1: gaz kelebeği gövdesi kirli/arızalı veya motor.","Gaz kelebeği temizliği ve adaptasyon sık çözümdür."],
+  ["P0642","Sensör Referans Voltajı A Düşük: sensör kısa devre veya ECU."],
+  ["P0643","Sensör Referans Voltajı A Yüksek: kablo veya ECU."],
+  ["P0645","Klima Kompresör Kavrama Rölesi Devre Arızası: röle, kablo veya kavrama bobini."],
+  ["P0646","Klima Kompresör Kavrama Rölesi Düşük: röle veya kablo."],
+  ["P0647","Klima Kompresör Kavrama Rölesi Yüksek: röle veya kablo."],
+  ["P0650","Arıza Gösterge Lambası (MIL) Kontrol Devresi Arızası: gösterge, kablo veya ECU."],
+  ["P0652","Sensör Referans Voltajı B Düşük: sensör kısa devre veya ECU."],
+  ["P0653","Sensör Referans Voltajı B Yüksek: kablo veya ECU."],
+  ["P0657","Aktüatör Besleme Voltajı A Devre Açık: sigorta, kablo veya ECU."],
+  ["P0658","Aktüatör Besleme Voltajı A Düşük: kısa devre veya ECU."],
+  ["P0659","Aktüatör Besleme Voltajı A Yüksek: kablo veya ECU."],
+  ["P0685","ECM/PCM Güç Rölesi Kontrol Devresi Açık: ana röle, sigorta veya kablo.","Araç çalışmıyorsa ana röle ve sigorta ilk bakılacak yerdir."],
+  ["P0686","ECM/PCM Güç Rölesi Kontrol Devresi Düşük: röle, kısa devre veya ECU."],
+  ["P0687","ECM/PCM Güç Rölesi Kontrol Devresi Yüksek: röle, kablo veya ECU."],
+  ["P0688","ECM/PCM Güç Rölesi Algılama Devresi Açık: ana röle veya kablo."],
+  ["P0689","ECM/PCM Güç Rölesi Algılama Devresi Düşük: röle veya kablo."],
+  ["P0690","ECM/PCM Güç Rölesi Algılama Devresi Yüksek: röle veya kablo."],
+  ["P0691","Soğutma Fanı 1 Kontrol Devresi Düşük: fan rölesi veya kablo."],
+  ["P0692","Soğutma Fanı 1 Kontrol Devresi Yüksek: fan rölesi veya kablo."],
+  ["P0693","Soğutma Fanı 2 Kontrol Devresi Düşük: fan rölesi veya kablo."],
+  ["P0694","Soğutma Fanı 2 Kontrol Devresi Yüksek: fan rölesi veya kablo."],
+  /* --- Şanzıman --- */
+  ["P0700","Şanzıman Kontrol Sistemi Arızası: şanzıman kontrol ünitesi kaydı (ayrıntılı kod şanzıman ünitesinden okunmalı)."],
+  ["P0701","Şanzıman Kontrol Sistemi Aralık/Performans: yağ seviyesi/kalitesi, valf gövdesi veya sensör."],
+  ["P0702","Şanzıman Kontrol Sistemi Elektrik Arızası: TCM besleme/şase, kablo veya ünite."],
+  ["P0703","Fren Anahtarı B Devre Arızası: fren pedalı anahtarı veya kablo (vites kilidi/TCC etkilenebilir)."],
+  ["P0705","Şanzıman Aralık Sensörü A Devre Arızası (PRNDL): vites konum anahtarı, kablo veya ayar.","Araç P/N dışında çalışmıyorsa konum anahtarı ve ayarı şüphelidir."],
+  ["P0706","Şanzıman Aralık Sensörü Aralık/Performans: konum anahtarı ayarı veya sensör."],
+  ["P0707","Şanzıman Aralık Sensörü Düşük: sensör veya kablo."],
+  ["P0708","Şanzıman Aralık Sensörü Yüksek: sensör veya kablo."],
+  ["P0709","Şanzıman Aralık Sensörü Kesintili: sensör veya soket."],
+  ["P0710","Şanzıman Yağı Sıcaklık Sensörü A Devre Arızası: sensör veya kablo."],
+  ["P0711","Şanzıman Yağı Sıcaklık Sensörü Aralık/Performans: sensör veya yağ ısınması."],
+  ["P0712","Şanzıman Yağı Sıcaklık Sensörü Düşük: sensör veya kablo."],
+  ["P0713","Şanzıman Yağı Sıcaklık Sensörü Yüksek: sensör veya kablo."],
+  ["P0714","Şanzıman Yağı Sıcaklık Sensörü Kesintili: sensör veya soket."],
+  ["P0715","Giriş/Türbin Devir Sensörü A Devre Arızası: sensör veya kablo."],
+  ["P0716","Giriş/Türbin Devir Sensörü A Aralık/Performans: sensör veya iç kayma."],
+  ["P0717","Giriş/Türbin Devir Sensörü A Sinyal Yok: sensör veya kablo."],
+  ["P0718","Giriş/Türbin Devir Sensörü A Kesintili: sensör veya soket."],
+  ["P0720","Çıkış Devir Sensörü Devre Arızası: sensör veya kablo."],
+  ["P0721","Çıkış Devir Sensörü Aralık/Performans: sensör veya iç sorun."],
+  ["P0722","Çıkış Devir Sensörü Sinyal Yok: sensör veya kablo."],
+  ["P0723","Çıkış Devir Sensörü Kesintili: sensör veya soket."],
+  ["P0725","Motor Devri Girişi Devre Arızası (şanzıman): sinyal hattı veya ECU."],
+  ["P0726","Motor Devri Girişi Aralık/Performans (şanzıman): sinyal veya sensör."],
+  ["P0727","Motor Devri Girişi Sinyal Yok (şanzıman): sinyal hattı veya sensör."],
+  ["P0728","Motor Devri Girişi Kesintili (şanzıman): sinyal hattı veya soket."],
+  ["P0730","Hatalı Vites Oranı: şanzıman yağı, solenoid/valf gövdesi veya debriyaj aşınması.","Önce şanzıman yağı seviyesi ve kalitesi; sonra valf gövdesi ve debriyaj."],
+  ["P0731","1. Vites Oranı Hatalı: debriyaj kayması, solenoid veya yağ basıncı."],
+  ["P0732","2. Vites Oranı Hatalı: debriyaj kayması, solenoid veya yağ basıncı."],
+  ["P0733","3. Vites Oranı Hatalı: debriyaj kayması, solenoid veya yağ basıncı."],
+  ["P0734","4. Vites Oranı Hatalı: debriyaj kayması, solenoid veya yağ basıncı."],
+  ["P0735","5. Vites Oranı Hatalı: debriyaj kayması, solenoid veya yağ basıncı."],
+  ["P0736","Geri Vites Oranı Hatalı: debriyaj kayması, solenoid veya yağ basıncı."],
+  ["P0740","Tork Konvertörü Kavrama (TCC) Devre Arızası: TCC solenoidi, kablo veya valf gövdesi."],
+  ["P0741","TCC Performans/Kapalı Takılı: konvertör kavraması kayıyor, solenoid veya şanzıman yağı.","Yüksek hızda devir yükselmesi ve yakıt tüketimi artışı görülebilir."],
+  ["P0742","TCC Açık Takılı: konvertör kavraması kilitli kalmış, solenoid veya valf gövdesi."],
+  ["P0743","TCC Elektrik Arızası: solenoid veya kablo."],
+  ["P0744","TCC Kesintili: solenoid veya soket temassızlığı."],
+  ["P0745","Basınç Kontrol Solenoidi A Arızası: solenoid, valf gövdesi veya kablo."],
+  ["P0746","Basınç Kontrol Solenoidi A Performans/Kapalı Takılı: solenoid veya valf gövdesi."],
+  ["P0747","Basınç Kontrol Solenoidi A Açık Takılı: solenoid veya valf gövdesi."],
+  ["P0748","Basınç Kontrol Solenoidi A Elektrik Arızası: solenoid veya kablo."],
+  ["P0749","Basınç Kontrol Solenoidi A Kesintili: solenoid veya soket."],
+  ["P0780","Vites Değiştirme Arızası: valf gövdesi, solenoid, yağ basıncı veya debriyaj."],
+  ["P0781","1-2 Vites Geçiş Arızası: solenoid, valf gövdesi veya debriyaj."],
+  ["P0782","2-3 Vites Geçiş Arızası: solenoid, valf gövdesi veya debriyaj."],
+  ["P0783","3-4 Vites Geçiş Arızası: solenoid, valf gövdesi veya debriyaj."],
+  ["P0784","4-5 Vites Geçiş Arızası: solenoid, valf gövdesi veya debriyaj."],
+  ["P0785","Vites/Zamanlama Solenoidi Arızası: solenoid veya kablo."],
+  ["P0850","Park/Nötr Anahtarı Giriş Devre Arızası: vites konum anahtarı veya kablo."],
+  ["P0880","Şanzıman Kontrol Ünitesi (TCM) Güç Girişi Arızası: besleme, sigorta veya kablo."],
+  /* --- Hibrit / elektrikli --- */
+  ["P0A0A","Yüksek Voltaj Sistemi Kilit (Interlock) Devre Arızası: yüksek voltaj konnektörü/servis fişi veya kablo.","Yüksek voltaj hatlarına yetkisiz müdahale tehlikelidir; yetkili servis.","hibrit"],
+  ["P0A0D","Yüksek Voltaj Sistemi Kilit (Interlock) Devresi Yüksek: yüksek voltaj konnektörü veya kablo.","Yüksek voltaj hatlarına yetkisiz müdahale tehlikelidir; yetkili servis.","hibrit"],
+  ["P0A0F","Motor Çalıştırılamadı (Hibrit): benzin motoru başlatma sistemi, yakıt veya yüksek voltaj sistemi.","","hibrit"],
+  ["P0A7F","Hibrit Batarya Paketi Bozulması: hücre dengesizliği veya batarya yaşlanması.","Batarya bakımı/yenileme yetkili hibrit servisinde yapılır.","hibrit"],
+  ["P0A80","Hibrit Batarya Paketini Değiştirin: batarya hücreleri zayıf/dengesiz.","Batarya testi ve hücre dengeleme yetkili servisle değerlendirilir.","hibrit"],
+  ["P0A93","İnvertör Soğutma Sistemi Performansı: soğutma pompası, soğutma sıvısı veya radyatör.","Hibrit/EV soğutma sıvısı ayrı devredir; yetkili servis.","hibrit"],
+  ["P0A94","DC/DC Konvertör Performansı: konvertör arızası veya soğutma.","12V akü sorunlarına yol açabilir.","hibrit"],
+  ["P0AA6","Hibrit Batarya Voltaj İzolasyon Hatası: yüksek voltaj kablo/batarya izolasyon kaçağı.","Güvenlik riski: aracı kullanmayın, yetkili servise başvurun.","hibrit"],
+  ["P0AFA","Hibrit/EV Batarya Sistemi Voltajı Düşük: batarya, konnektör veya izleme sistemi.","","hibrit"],
+  /* --- P2xxx: gaz kelebeği, yakıt trim, NOx/DPF/SCR vb. --- */
+  ["P2000","NOx Tuzağı Verimi Eşik Altı, Bank 1: NOx tuzağı/katalizör veya NOx sensörü.","","dizel"],
+  ["P2002","DPF Verimi Eşik Altı, Bank 1: DPF kurum/kül dolmuş, rejenerasyon başarısız veya fark basınç sensörü.","Kısa mesafe kullanımı birikimin ana nedenidir; servis cihazıyla zorlamalı rejenerasyon veya DPF temizliği gerekebilir.","dizel"],
+  ["P2003","DPF Verimi Eşik Altı, Bank 2: DPF veya sensör.","","dizel"],
+  ["P2047","Reduktan (AdBlue) Enjektörü Devre Arızası/Açık: enjektör, kablo veya modül.","AdBlue sistemi bazı araçlarda arızada güç kısıtlar veya yeniden çalıştırmayı engeller.","dizel"],
+  ["P2048","Reduktan (AdBlue) Enjektörü Devresi Düşük: enjektör veya kablo.","","dizel"],
+  ["P2049","Reduktan (AdBlue) Enjektörü Devresi Yüksek: enjektör veya kablo.","","dizel"],
+  ["P2096","Katalizör Sonrası Yakıt Trim Sistemi Çok Fakir, Bank 1: egzoz kaçağı, sensör veya yakıt.","","benzin"],
+  ["P2097","Katalizör Sonrası Yakıt Trim Sistemi Çok Zengin, Bank 1: sensör, enjektör veya yakıt basıncı.","","benzin"],
+  ["P2098","Katalizör Sonrası Yakıt Trim Sistemi Çok Fakir, Bank 2: egzoz kaçağı, sensör veya yakıt.","","benzin"],
+  ["P2099","Katalizör Sonrası Yakıt Trim Sistemi Çok Zengin, Bank 2: sensör, enjektör veya yakıt basıncı.","","benzin"],
+  ["P2100","Gaz Kelebeği Aktüatör Kontrol Motoru Devre Arızası: gaz kelebeği gövdesi, kablo veya ECU.","Gaz kelebeği gövdesi temizliği ve adaptasyon; olmazsa gövde değişimi gerekebilir."],
+  ["P2101","Gaz Kelebeği Aktüatör Kontrol Motoru Aralık/Performans: gaz kelebeği gövdesi kirli/arızalı."],
+  ["P2102","Gaz Kelebeği Aktüatör Kontrol Motoru Düşük: gövde veya kablo."],
+  ["P2103","Gaz Kelebeği Aktüatör Kontrol Motoru Yüksek: gövde veya kablo."],
+  ["P2104","Gaz Kelebeği Aktüatör Kontrol Sistemi – Rölanti Zorlandı: sistem güvenlik modu, gaz kelebeği veya pedal."],
+  ["P2105","Gaz Kelebeği Aktüatör Kontrol Sistemi – Motor Kapatma Zorlandı: gaz kelebeği/pedal arızası."],
+  ["P2106","Gaz Kelebeği Aktüatör Kontrol Sistemi – Güç Sınırlı: gaz kelebeği/pedal arızası (limp mod)."],
+  ["P2110","Gaz Kelebeği Aktüatör Kontrol Sistemi – Devir Sınırlı: gaz kelebeği veya pedal sensörü."],
+  ["P2111","Gaz Kelebeği Aktüatör Kontrol Sistemi – Açık Takılı: gaz kelebeği gövdesi."],
+  ["P2112","Gaz Kelebeği Aktüatör Kontrol Sistemi – Kapalı Takılı: gaz kelebeği gövdesi."],
+  ["P2118","Gaz Kelebeği Aktüatör Motor Akımı Aralık/Performans: gaz kelebeği gövdesi veya kablo."],
+  ["P2119","Gaz Kelebeği Kapağı Aktüatör Performansı: gaz kelebeği gövdesi kirli veya arızalı."],
+  ["P2122","Gaz Pedalı Konum Sensörü D Devre Düşük Giriş: pedal sensörü veya kablo."],
+  ["P2123","Gaz Pedalı Konum Sensörü D Devre Yüksek Giriş: pedal sensörü veya kablo."],
+  ["P2127","Gaz Pedalı Konum Sensörü E Devre Düşük Giriş: pedal sensörü veya kablo."],
+  ["P2128","Gaz Pedalı Konum Sensörü E Devre Yüksek Giriş: pedal sensörü veya kablo."],
+  ["P2135","Gaz Kelebeği/Pedal Konum Sensörü A/B Voltaj Uyumsuzluğu: sensör, kablo veya gaz kelebeği gövdesi."],
+  ["P2138","Gaz Pedalı Konum Sensörü D/E Voltaj Uyumsuzluğu: pedal sensörü veya kablo."],
+  ["P2177","Sistem Çok Fakir (Rölanti Dışı), Bank 1: emme kaçağı, MAF veya yakıt basıncı."],
+  ["P2178","Sistem Çok Zengin (Rölanti Dışı), Bank 1: enjektör, yakıt basıncı veya sensör."],
+  ["P2179","Sistem Çok Fakir (Rölanti Dışı), Bank 2: emme kaçağı, MAF veya yakıt basıncı."],
+  ["P2180","Sistem Çok Zengin (Rölanti Dışı), Bank 2: enjektör, yakıt basıncı veya sensör."],
+  ["P2187","Sistem Çok Fakir (Rölantide), Bank 1: emme kaçağı, MAF veya yakıt basıncı."],
+  ["P2188","Sistem Çok Zengin (Rölantide), Bank 1: enjektör, yakıt basıncı veya sensör."],
+  ["P2189","Sistem Çok Fakir (Rölantide), Bank 2: emme kaçağı, MAF veya yakıt basıncı."],
+  ["P2190","Sistem Çok Zengin (Rölantide), Bank 2: enjektör, yakıt basıncı veya sensör."],
+  ["P219A","Hava/Yakıt Oranı Dengesizliği, Bank 1: enjektör, emme kaçağı veya yakıt basıncı."],
+  ["P219B","Hava/Yakıt Oranı Dengesizliği, Bank 2: enjektör, emme kaçağı veya yakıt basıncı."],
+  ["P2195","Oksijen Sensörü Sinyali Fakirde Takılı, Bank 1 Sensör 1: sensör, emme/egzoz kaçağı veya yakıt."],
+  ["P2196","Oksijen Sensörü Sinyali Zenginde Takılı, Bank 1 Sensör 1: sensör, yakıt basıncı veya enjektör."],
+  ["P2200","NOx Sensörü Devre Arızası, Bank 1: NOx sensörü, kablo veya kontrol modülü.","NOx sensörleri ağır vasıta ve dizel araçlarda sık değişen parçalardandır.","dizel"],
+  ["P2201","NOx Sensörü Aralık/Performans, Bank 1: sensör yaşlanması veya egzoz kaçağı.","","dizel"],
+  ["P2202","NOx Sensörü Düşük Giriş, Bank 1: sensör veya kablo.","","dizel"],
+  ["P2203","NOx Sensörü Yüksek Giriş, Bank 1: sensör veya kablo.","","dizel"],
+  ["P2204","NOx Sensörü Kesintili, Bank 1: sensör veya soket.","","dizel"],
+  ["P20EE","SCR NOx Katalizör Verimi Eşik Altı, Bank 1: AdBlue kalitesi/seviyesi, enjektör, NOx sensörü veya katalizör.","Önce AdBlue seviyesi/kalitesi ve enjektör; sonra NOx sensörleri kontrol edilir.","dizel"],
+  ["P2227","Barometrik Basınç Sensörü Aralık/Performans: sensör, kablo veya ECU."],
+  ["P2228","Barometrik Basınç Sensörü Düşük: sensör veya kablo."],
+  ["P2229","Barometrik Basınç Sensörü Yüksek: sensör veya kablo."],
+  ["P2263","Turbo/Süper Şarj Basıncı Sistem Performansı: turbo, wastegate/VGT veya hortum kaçağı."],
+  ["P2290","Enjektör Kontrol Basıncı Çok Düşük: yüksek basınç pompası, besleme pompası veya basınç regülatörü.","","dizel"],
+  ["P2291","Enjektör Kontrol Basıncı Çok Düşük (Marş Sırasında): yakıt eksik, filtre veya yüksek basınç pompası.","","dizel"],
+  ["P2413","EGR Sistemi Performansı: EGR valfi/soğutucu veya kurum birikimi.","EGR temizliği çoğu zaman yeterlidir; soğutucu tıkanıklığı da sorgulanmalı."],
+  ["P2425","EGR Soğutma Valfi Kontrol Devre Arızası: valf, kablo veya aktüatör.","","dizel"],
+  ["P2426","EGR Soğutma Valfi Kontrol Devresi Düşük: valf veya kablo.","","dizel"],
+  ["P2427","EGR Soğutma Valfi Kontrol Devresi Yüksek: valf veya kablo.","","dizel"],
+  ["P2428","Egzoz Gazı Sıcaklığı Çok Yüksek: egzoz tıkanıklığı, turbo/EGR sorunu veya aşırı yük.","","dizel"],
+  ["P2452","DPF Fark Basıncı Sensörü A Devre Arızası: sensör, hortumlar veya kablo.","Sensör hortumları tıkalı/yer değiştirmiş olabilir; DPF'den önce bunlar kontrol edilir.","dizel"],
+  ["P2453","DPF Fark Basıncı Sensörü A Aralık/Performans: sensör veya tıkalı hortum.","","dizel"],
+  ["P2454","DPF Fark Basıncı Sensörü A Düşük: sensör, kablo veya hortum.","","dizel"],
+  ["P2455","DPF Fark Basıncı Sensörü A Yüksek: sensör, kablo veya tıkalı DPF.","","dizel"],
+  ["P2456","DPF Fark Basıncı Sensörü A Kesintili: sensör veya soket.","","dizel"],
+  ["P2458","DPF Rejenerasyon Süresi: rejenerasyon tamamlanamıyor, sensör veya enjektör.","","dizel"],
+  ["P2459","DPF Rejenerasyon Sıklığı: DPF çok sık rejenere oluyor, kurum üretimi (EGR/enjektör) veya sensör.","","dizel"],
+  ["P2463","DPF Tıkanıklığı – Kurum Birikimi: DPF kurum dolmuş, rejenerasyon yapılamamış.","Servis cihazıyla rejenerasyon veya DPF temizliği gerekebilir.","dizel"],
+  /* --- U: iletişim (CAN-BUS) --- */
+  ["U0001","Yüksek Hızlı CAN İletişim Hattı Arızası: CAN kablosu, soket veya modül.","Önce akü voltajı, sigorta ve şase; birden fazla modül kayıpsa CAN hattı/gateway sorgulanır."],
+  ["U0073","Kontrol Modülü İletişim Hattı A Kapalı (Bus Off): CAN hattı kısa devre/açık veya modül."],
+  ["U0101","TCM (Şanzıman Kontrol Modülü) ile İletişim Kaybı: şanzıman modülü besleme/şase veya CAN hattı."],
+  ["U0102","Transfer Kutusu Kontrol Modülü ile İletişim Kaybı: modül veya CAN hattı."],
+  ["U0103","Vites Seçici Modülü ile İletişim Kaybı: modül veya CAN hattı."],
+  ["U0104","Hız Sabitleyici Kontrol Modülü ile İletişim Kaybı: modül veya CAN hattı."],
+  ["U0105","Yakıt Enjektörü Kontrol Modülü ile İletişim Kaybı: modül veya CAN hattı."],
+  ["U0106","Kızdırma Bujisi Kontrol Modülü ile İletişim Kaybı: modül veya CAN hattı.","","dizel"],
+  ["U0107","Gaz Kelebeği Aktüatör Kontrol Modülü ile İletişim Kaybı: modül veya CAN hattı."],
+  ["U0121","ABS Kontrol Modülü ile İletişim Kaybı: ABS ünitesi besleme/şase veya CAN hattı.","Önce sigorta ve ABS ünitesi soketi; modül arızası nadirdir."],
+  ["U0122","Araç Dinamikleri Kontrol Modülü (ESP) ile İletişim Kaybı: modül veya CAN hattı."],
+  ["U0123","Yaw Rate Sensör Modülü ile İletişim Kaybı: sensör modülü veya CAN hattı."],
+  ["U0124","Yanal İvme Sensör Modülü ile İletişim Kaybı: sensör modülü veya CAN hattı."],
+  ["U0125","Çok Eksenli İvme Sensör Modülü ile İletişim Kaybı: sensör modülü veya CAN hattı."],
+  ["U0126","Direksiyon Açı Sensör Modülü ile İletişim Kaybı: sensör, zemberek/saat yayı veya CAN hattı."],
+  ["U0128","Park Freni Kontrol Modülü ile İletişim Kaybı: modül veya CAN hattı."],
+  ["U0129","Fren Sistemi Kontrol Modülü ile İletişim Kaybı: modül veya CAN hattı."],
+  ["U0131","Direksiyon (EPS) Kontrol Modülü ile İletişim Kaybı: EPS ünitesi besleme/şase veya CAN hattı."],
+  ["U0140","Gövde Kontrol Modülü (BCM) ile İletişim Kaybı: BCM besleme/şase veya CAN hattı."],
+  ["U0141","Gövde Kontrol Modülü A ile İletişim Kaybı: BCM besleme/şase veya CAN hattı."],
+  ["U0142","Gövde Kontrol Modülü B ile İletişim Kaybı: BCM besleme/şase veya CAN hattı."],
+  ["U0146","Ağ Geçidi (Gateway) A ile İletişim Kaybı: gateway modülü veya CAN hattı."],
+  ["U0151","Airbag (SRS) Kontrol Modülü ile İletişim Kaybı: SRS ünitesi besleme/şase veya CAN hattı.","Airbag lambası yanıyorsa güvenlik sistemi devre dışı olabilir; servise gösterin."],
+  ["U0155","Gösterge Paneli (IPC) ile İletişim Kaybı: gösterge paneli besleme/şase veya CAN hattı."],
+  ["U0159","Park Yardım Modülü ile İletişim Kaybı: modül veya CAN hattı."],
+  ["U0164","Klima (HVAC) Kontrol Modülü ile İletişim Kaybı: modül veya CAN hattı."],
+  ["U0184","Radyo ile İletişim Kaybı: radyo/multimedya ünitesi veya veri hattı."],
+  ["U0199","Kapı Kontrol Modülü A ile İletişim Kaybı: kapı modülü veya kablo demeti."],
+  ["U0214","Uzaktan Anahtarsız Giriş Modülü ile İletişim Kaybı: modül veya CAN hattı."],
+  ["U0293","Hibrit Güç Aktarma Organı Kontrol Modülü ile İletişim Kaybı: modül veya CAN hattı.","","hibrit"],
+  ["U0401","ECM/PCM'den Geçersiz Veri Alındı: motor ECU'su veya CAN hattı."],
+  ["U0402","TCM'den Geçersiz Veri Alındı: şanzıman modülü veya CAN hattı."],
+  ["U0415","ABS Kontrol Modülünden Geçersiz Veri Alındı: ABS ünitesi veya CAN hattı."],
+  ["U0422","Gövde Kontrol Modülünden (BCM) Geçersiz Veri Alındı: BCM veya CAN hattı."],
+  ["U0423","Gösterge Panelinden Geçersiz Veri Alındı: gösterge paneli veya CAN hattı."],
+  /* --- C: şasi / ABS --- */
+  ["C0040","Sağ Ön Teker Hız Sensörü Devre Arızası: ABS sensörü, kablo veya sensör halkası."],
+  ["C0045","Sol Arka Teker Hız Sensörü Devre Arızası: ABS sensörü, kablo veya sensör halkası."],
+  ["C0050","Sağ Arka Teker Hız Sensörü Devre Arızası: ABS sensörü, kablo veya sensör halkası."],
+  ["C0110","ABS Pompa Motoru Devre Arızası: ABS pompası, röle veya sigorta."],
+  ["C0121","ABS Valf Rölesi Devre Arızası: röle, sigorta veya ABS ünitesi."],
+  ["C0161","Fren Pedalı Anahtarı Devre Arızası (ABS): anahtar veya kablo."],
+  ["C0265","ABS Motor Rölesi Devre Arızası: röle, sigorta veya ABS ünitesi."],
+  ["C0550","ABS/EBCM Kontrol Modülü Arızası: ABS ünitesi veya besleme/şase."]
+];
+
+(function obdSozlukGenislet() {
+  const ekle = (kod, aciklama, deneyim, kapsam) => {
+    if (OBD_SOZLUK[kod]) return;
+    const kayit = { aciklama: aciklama };
+    if (deneyim) kayit.deneyim = deneyim;
+    if (kapsam) kayit.kapsam = kapsam;
+    OBD_SOZLUK[kod] = kayit;
+  };
+  const kodNo = (n) => "P" + String(n).padStart(4, "0");
+
+  OBD_EK.forEach(r => ekle(r[0], r[1], r[2], r[3]));
+
+  // Beş duruma sahip sensör aileleri (devre / aralık / düşük / yüksek / kesintili)
+  const SERI5 = ["Devre Arızası", "Aralık/Performans", "Düşük Giriş", "Yüksek Giriş", "Kesintili Sinyal"];
+  const seri = (ilk, ad, deneyim, sonekler) => {
+    (sonekler || SERI5).forEach((son, i) => ekle(kodNo(ilk + i), ad + ": " + son + " (sensör, kablo/soket veya besleme).", deneyim));
+  };
+  seri(100, "Hava Debimetresi (MAF)", "Önce sensör temizliği ve emme hortumu/filtre kontrolü; sonra soket ve kablo.");
+  seri(105, "Emme Manifold Basınç Sensörü (MAP)", "Vakum hortumu ve sensör soketi kontrol edilir; sensör değişimi genelde ucuzdur.");
+  seri(110, "Emme Havası Sıcaklık Sensörü (IAT)", "Çoğunlukla sensör veya soket sorunudur; performansı az etkiler.");
+  seri(115, "Soğutma Suyu Sıcaklık Sensörü (ECT)", "Hatalı sensör zengin karışım, fanın sürekli çalışması veya yanlış gösterge yapabilir.");
+  seri(120, "Gaz Pedalı/Gaz Kelebeği Konum Sensörü A", "Güç kısıtlama (limp) moduna girebilir; gaz kelebeği temizliği ve soket kontrol edilir.");
+  seri(190, "Yakıt Rayı Basınç Sensörü", "Yakıt basıncı gerçekten mi düşük, sensör mü hatalı, ölçülerek ayrılmalı.");
+  seri(220, "Gaz Pedalı/Gaz Kelebeği Konum Sensörü B", "Birden fazla pedal/gaz kelebeği kodu varsa genelde ortak kablo ya da gaz kelebeği gövdesidir.");
+  seri(235, "Turbo/Süper Şarj Basınç Sensörü A", "Hortum çatlağı ve sensör soketi kontrol edilir.", SERI5.slice(0, 4));
+  seri(325, "Vuruntu (Knock) Sensörü 1, Bank 1", "Sensör sıkma torku ve kablo kontrol edilir; motor ısındıkça kod geliyorsa sensör şüphelidir.");
+  seri(330, "Vuruntu (Knock) Sensörü 2, Bank 2", "Sensör sıkma torku ve kablo kontrol edilir; motor ısındıkça kod geliyorsa sensör şüphelidir.");
+  seri(335, "Krank Mili Konum Sensörü A", "Marş dönüp motor çalışmıyorsa ilk şüpheli; sensör boşluğu, kablo ve tabla kontrol edilir.");
+  seri(340, "Eksantrik Mili Konum Sensörü A, Bank 1", "Zamanlama (triger/zincir) atlaması da benzer kod verir; sensör değiştirmeden önce zamanlama kontrol edilmeli.");
+  seri(345, "Eksantrik Mili Konum Sensörü A, Bank 2", "Zamanlama (triger/zincir) atlaması da benzer kod verir; sensör değiştirmeden önce zamanlama kontrol edilmeli.");
+  seri(460, "Yakıt Seviye Sensörü", "Gösterge hatalı okuyorsa şamandıra/sensör; yakıt göstergesi ve teklemeyle ilişkili olabilir.");
+  seri(470, "Egzoz Basınç Sensörü", "Dizelde DPF/turbo sistemiyle birlikte değerlendirilir.");
+  seri(71, "Dış Ortam Sıcaklık Sensörü", "Genelde sensör veya soket sorunudur.", SERI5.slice(1));
+  seri(530, "Klima Soğutucu Basınç Sensörü", "Gaz eksik/fazla veya sensör; klima çalışmıyorsa gaz basıncı ölçülmeli.", SERI5.slice(0, 4));
+  seri(450, "Buharlaşma (EVAP) Basınç Sensörü", "Sensör, hortum veya valf; yakıt kapağı kontrolüyle birlikte değerlendirilir.");
+  ["P0450","P0451","P0452","P0453","P0454"].forEach(k => { if (OBD_SOZLUK[k]) OBD_SOZLUK[k].kapsam = "benzin"; });
+
+  // Silindir teklemeleri
+  for (let n = 1; n <= 12; n++) {
+    ekle("P03" + String(n).padStart(2, "0"), n + ". Silindir Teklemesi: buji, bobin, enjektör veya kompresyon sorunu.", "Bobin/enjektör komşu silindirle yer değiştirip kodun yer değiştirip değiştirmediği test edilir.");
+  }
+  // Ateşleme bobinleri A-L
+  "ABCDEFGHIJKL".split("").forEach((h, i) => ekle(kodNo(351 + i), "Ateşleme Bobini " + h + " Birincil/İkincil Devre Arızası: bobin, soket/kablo veya ECU çıkışı.", "Bobin ve buji birlikte kontrol edilir; bobin yer değiştirme testi yapılır.", "benzin"));
+  // Enjektör devreleri
+  for (let n = 1; n <= 12; n++) {
+    ekle(kodNo(200 + n), n + ". Silindir Enjektör Devre Arızası: enjektör, kablo/soket veya ECU sürücüsü.");
+  }
+  [261, 264, 267, 270, 273, 276, 279, 282].forEach((b, i) => {
+    ekle(kodNo(b), (i + 1) + ". Silindir Enjektör Devresi Düşük: enjektör, kablo/soket veya ECU sürücüsü.");
+    ekle(kodNo(b + 1), (i + 1) + ". Silindir Enjektör Devresi Yüksek: enjektör, kablo/soket veya ECU sürücüsü.");
+  });
+  // Oksijen sensörleri
+  const O2 = [["Bank 1 Sensör 1 (katalizör öncesi)", 130], ["Bank 1 Sensör 2 (katalizör sonrası)", 136], ["Bank 1 Sensör 3", 142],
+              ["Bank 2 Sensör 1 (katalizör öncesi)", 150], ["Bank 2 Sensör 2 (katalizör sonrası)", 156], ["Bank 2 Sensör 3", 162]];
+  const O2D = [
+    ["Devre Arızası", "sensör, kablo/soket veya ECU.", "Soket ve kablo, ardından egzoz kaçağı kontrol edilir."],
+    ["Düşük Voltaj", "sensör, egzoz kaçağı veya fakir karışım.", "Egzoz kaçağı sensörü yanıltabilir; önce kaçak aranmalı."],
+    ["Yüksek Voltaj", "sensör, zengin karışım veya kablo kısa devresi.", ""],
+    ["Yavaş Tepki", "yaşlanmış/kirli sensör, egzoz kaçağı.", "Yaşlanmış sensör genelde değişimle çözülür; yağ/yakıt kirliliği de kontrol edilmeli."],
+    ["Sinyal/Aktivite Yok", "sensör, kablo veya soket.", ""],
+    ["Isıtıcı Devre Arızası", "sensör ısıtıcısı, sigorta/röle veya kablo.", "Çoğunlukla sensör değişimiyle çözülür."]
+  ];
+  O2.forEach(s => O2D.forEach((d, i) => ekle(kodNo(s[1] + i), "Oksijen Sensörü " + d[0] + ", " + s[0] + ": " + d[1], d[2])));
+  // Vites solenoidleri A-E
+  const SOL = ["Arızası", "Performans/Kapalı Takılı", "Açık Takılı", "Elektrik Arızası", "Kesintili"];
+  [["A", 750], ["B", 755], ["C", 760], ["D", 765], ["E", 770]].forEach(s => SOL.forEach((d, i) => ekle(kodNo(s[1] + i), "Vites Solenoidi " + s[0] + " " + d + ": solenoid, valf gövdesi, kablo veya şanzıman yağı.", "Şanzıman yağı seviyesi/kalitesi ve soket kontrol edilir; valf gövdesi servisi gerekebilir.")));
+  // Kızdırma bujisi silindirleri (dizel)
+  for (let n = 1; n <= 6; n++) ekle(kodNo(670 + n), n + ". Silindir Kızdırma Bujisi Devre Arızası: kızdırma bujisi, kablo veya kızdırma modülü.", "Buji dirençleri tek tek ölçülür; soğukta zor çalışma ve beyaz duman olabilir.", "dizel");
+})();
+
+/* ============================================================
    OLASILIK TABLOSU
    ============================================================ */
 const OLASILIK_TABLOSU = {
