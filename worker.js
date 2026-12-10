@@ -1,7 +1,7 @@
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, X-Admin-Sifre",
 };
 
 const json = (obj, status = 200) =>
@@ -75,9 +75,115 @@ function medyaParcalari(medya) {
   return { parcalar };
 }
 
+
+/* ============================================================
+   USTA / SERVİS API'Sİ (Cloudflare D1)
+   Herkes öneri gönderir (durum: bekliyor), yönetici onaylayınca herkese görünür.
+   Yönetici şifresi: Cloudflare'de ADMIN_SIFRE gizli değişkeni (wrangler secret put ADMIN_SIFRE)
+   ============================================================ */
+const IZINLI_ARAC = ["otomobil", "hafif_ticari", "kamyon", "tir", "otobus"];
+const IZINLI_UZMANLIK = ["mekanik", "sanziman", "elektrik", "elektrikli", "kaporta", "lpg", "klima"];
+const GUNLUK_ONERI_LIMITI = 5;     // aynı kişiden (IP özeti) 24 saatte en çok
+const MAKS_BEKLEYEN = 200;         // toplam bekleyen öneri tavanı
+
+function telefonDuzenle(ham) {
+  const s = String(ham || "").trim();
+  let d = s.replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.length === 11 && d[0] === "0") return { tel: d, wp: "90" + d.slice(1) };
+  if (d.length === 10) return { tel: "0" + d, wp: "90" + d };
+  if (d.length === 12 && d.startsWith("90")) return { tel: "0" + d.slice(2), wp: d };
+  if (s.startsWith("+") && d.length >= 8 && d.length <= 15) return { tel: "+" + d, wp: d };
+  return null;
+}
+
+function ustaSatiri(r) {
+  return { id: r.id, tur: r.tur, ad: r.ad, tel: r.tel, wp: r.wp, araclar: JSON.parse(r.araclar), markalar: JSON.parse(r.markalar), uzmanlik: JSON.parse(r.uzmanlik), durum: r.durum, olusturma: r.olusturma };
+}
+
+async function ipOzeti(request, env) {
+  const ip = request.headers.get("CF-Connecting-IP") || "bilinmiyor";
+  const veri = new TextEncoder().encode(ip + "|" + (env.ADMIN_SIFRE || "tuz"));
+  const ozet = await crypto.subtle.digest("SHA-256", veri);
+  return Array.from(new Uint8Array(ozet)).slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function yoneticiMi(request, env) {
+  const gelen = request.headers.get("X-Admin-Sifre") || "";
+  const dogru = env.ADMIN_SIFRE || "";
+  if (!dogru || gelen.length !== dogru.length) return false;
+  let fark = 0;
+  for (let i = 0; i < dogru.length; i++) fark |= gelen.charCodeAt(i) ^ dogru.charCodeAt(i);
+  return fark === 0;
+}
+
+function oneriDogrula(b) {
+  const ad = String(b.ad || "").trim();
+  if (ad.length < 3 || ad.length > 80) return { hata: "Ad 3-80 karakter olmalı" };
+  const tur = b.tur === "servis" ? "servis" : "usta";
+  const telefon = telefonDuzenle(b.tel);
+  if (!telefon) return { hata: "Telefon numarası geçersiz" };
+  const araclar = [...new Set((Array.isArray(b.araclar) ? b.araclar : []).filter((x) => IZINLI_ARAC.includes(x)))];
+  if (!araclar.length) return { hata: "En az bir araç türü seçin" };
+  const uzmanlik = [...new Set((Array.isArray(b.uzmanlik) ? b.uzmanlik : []).filter((x) => IZINLI_UZMANLIK.includes(x)))];
+  if (!uzmanlik.length) return { hata: "En az bir uzmanlık seçin" };
+  const markalar = [...new Set((Array.isArray(b.markalar) ? b.markalar : []).map((m) => String(m).trim().slice(0, 30)).filter(Boolean))].slice(0, 10);
+  return { kayit: { tur, ad, tel: telefon.tel, wp: telefon.wp, araclar, markalar, uzmanlik } };
+}
+
+async function apiIsle(request, env, url) {
+  if (!env.DB) return json({ hata: "Veritabanı bağlı değil" }, 503);
+  const yol = url.pathname;
+
+  if (request.method === "GET" && yol === "/api/ustalar") {
+    const { results } = await env.DB.prepare("SELECT * FROM ustalar WHERE durum = 'onayli' ORDER BY id DESC LIMIT 500").all();
+    return json({ ustalar: results.map(ustaSatiri) });
+  }
+
+  if (request.method === "POST" && yol === "/api/usta-oner") {
+    const govde = await request.json().catch(() => null);
+    if (!govde || typeof govde !== "object") return json({ hata: "Geçersiz istek" }, 400);
+    const { kayit, hata } = oneriDogrula(govde);
+    if (hata) return json({ hata }, 400);
+    const ip = await ipOzeti(request, env);
+    const bugun = await env.DB.prepare("SELECT COUNT(*) AS n FROM ustalar WHERE ip_hash = ? AND olusturma > datetime('now', '-1 day')").bind(ip).first();
+    if (bugun && bugun.n >= GUNLUK_ONERI_LIMITI) return json({ hata: "Günlük öneri sınırına ulaştınız, yarın tekrar deneyin" }, 429);
+    const bekleyen = await env.DB.prepare("SELECT COUNT(*) AS n FROM ustalar WHERE durum = 'bekliyor'").first();
+    if (bekleyen && bekleyen.n >= MAKS_BEKLEYEN) return json({ hata: "Şu an yeni öneri alınamıyor" }, 503);
+    await env.DB.prepare("INSERT INTO ustalar (durum, tur, ad, tel, wp, araclar, markalar, uzmanlik, ip_hash) VALUES ('bekliyor', ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(kayit.tur, kayit.ad, kayit.tel, kayit.wp, JSON.stringify(kayit.araclar), JSON.stringify(kayit.markalar), JSON.stringify(kayit.uzmanlik), ip).run();
+    return json({ tamam: true });
+  }
+
+  if (yol.startsWith("/api/admin/")) {
+    if (!env.ADMIN_SIFRE) return json({ hata: "Yönetici şifresi sunucuda tanımlı değil" }, 503);
+    if (!yoneticiMi(request, env)) return json({ hata: "Yetkisiz" }, 401);
+
+    if (request.method === "GET" && yol === "/api/admin/bekleyenler") {
+      const { results } = await env.DB.prepare("SELECT * FROM ustalar WHERE durum = 'bekliyor' ORDER BY id ASC LIMIT 200").all();
+      return json({ ustalar: results.map(ustaSatiri) });
+    }
+    if (request.method === "POST" && yol === "/api/admin/karar") {
+      const b = await request.json().catch(() => ({}));
+      const id = Number(b.id);
+      if (!Number.isInteger(id)) return json({ hata: "Geçersiz kayıt" }, 400);
+      if (b.karar === "onayla") await env.DB.prepare("UPDATE ustalar SET durum = 'onayli' WHERE id = ?").bind(id).run();
+      else if (b.karar === "reddet" || b.karar === "sil") await env.DB.prepare("DELETE FROM ustalar WHERE id = ?").bind(id).run();
+      else return json({ hata: "Geçersiz karar" }, 400);
+      return json({ tamam: true });
+    }
+  }
+  return json({ hata: "Bulunamadı" }, 404);
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/")) {
+      try { return await apiIsle(request, env, url); } catch (hata) { return json({ hata: hata.message }, 500); }
+    }
 
     // Sayfa isteklerini (index.html vb.) statik dosyalardan sun
     if ((request.method === "GET" || request.method === "HEAD") && env.ASSETS) {

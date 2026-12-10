@@ -5,6 +5,10 @@
    Gerekir: ortak.js
    ============================================================ */
 
+/* Usta API'sinin adresi (worker.js, Cloudflare D1). index.html yapay zeka çağrısında da bunu kullanır. */
+const WORKER_ADRES = "https://surucu-usta-uygulamasi.erhandemirci-1984.workers.dev";
+let sunucuUstalar = [];   // yönetici onaylı, herkese açık kayıtlar
+
 const ARAC_TURLERI = [
   { id: "otomobil",     ad: "Otomobil" },
   { id: "hafif_ticari", ad: "Hafif ticari / Kamyonet" },
@@ -62,7 +66,16 @@ function ornekGizliMi() {
   return v === undefined ? ornekGizliBellek : v === "evet";
 }
 function tumUstalar() {
-  return ozelUstalar().concat(ornekGizliMi() ? [] : ORNEK_USTALAR);
+  return sunucuUstalar.concat(ozelUstalar(), ornekGizliMi() ? [] : ORNEK_USTALAR);
+}
+
+async function sunucuyuYukle() {
+  try {
+    const r = await fetch(WORKER_ADRES + "/api/ustalar");
+    if (!r.ok) return;
+    const v = await r.json();
+    if (Array.isArray(v.ustalar)) sunucuUstalar = v.ustalar.map(u => ({ ...u, id: "s" + u.id, sunucu: true }));
+  } catch (e) { /* çevrimdışı veya veritabanı yok: yalnızca yerel kayıtlar kullanılır */ }
 }
 
 /* ---------- Telefon ---------- */
@@ -258,7 +271,7 @@ function formMesaji(metin, hata) {
   m.className = "form-mesaj" + (metin ? (hata ? " hata" : " tamam") : "");
 }
 
-function ustaFormKaydet() {
+async function ustaFormKaydet() {
   const ad = document.getElementById("ustaAd").value.trim();
   const tur = document.getElementById("ustaTur").value;
   const tel = telefonDuzenle(document.getElementById("ustaTel").value);
@@ -271,19 +284,82 @@ function ustaFormKaydet() {
   if (!araclar.length) return formMesaji("En az bir araç türü seçin; böylece yanlış araca önerilmez.", true);
   if (!uzmanlik.length) return formMesaji("En az bir uzmanlık alanı seçin.", true);
 
-  const liste = ozelUstalar().slice();
-  liste.push({
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    tur, ad, tel: tel.tel, wp: tel.wp, araclar, markalar, uzmanlik
-  });
-  ozelUstalariKaydet(liste);
+  const kayit = { tur, ad, tel: tel.tel, wp: tel.wp, araclar, markalar, uzmanlik };
+  let sunucu = null;
+  try {
+    const r = await fetch(WORKER_ADRES + "/api/usta-oner", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(kayit) });
+    sunucu = { durum: r.status, veri: await r.json().catch(() => ({})) };
+  } catch (e) { /* ulaşılamadı */ }
+
+  let mesaj;
+  if (sunucu && sunucu.durum === 200) {
+    mesaj = "Öneriniz alındı. Yönetici onayladıktan sonra tüm kullanıcılara görünür.";
+  } else if (sunucu && sunucu.durum !== 503 && sunucu.durum !== 404) {
+    return formMesaji(sunucu.veri.hata || "Öneri gönderilemedi.", true);   // doğrulama / limit hatası: kaydetme
+  } else {
+    // Veritabanı yok veya sunucuya ulaşılamadı: yalnızca bu cihazda sakla
+    const liste = ozelUstalar().slice();
+    liste.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...kayit });
+    ozelUstalariKaydet(liste);
+    mesaj = "Sunucuya ulaşılamadı; kayıt yalnızca bu cihazda saklandı.";
+  }
 
   document.getElementById("ustaAd").value = "";
   document.getElementById("ustaTel").value = "";
   document.getElementById("ustaMarkalar").value = "";
   document.querySelectorAll("#ustaFormAraclar input, #ustaFormUzmanlik input").forEach(c => { c.checked = false; });
-  formMesaji("Kaydedildi. Bundan sonra yalnızca seçtiğiniz araç türleri için önerilecek.", false);
+  formMesaji(mesaj, false);
   kayitListesiniCiz();
+}
+
+/* ---------- Yönetici: bekleyen önerileri onayla / reddet ---------- */
+let yoneticiSifre = "";   // yalnızca bellekte tutulur
+
+function yoneticiMesaji(metin, hata) {
+  const m = document.getElementById("yonMesaj");
+  if (!m) return;
+  m.textContent = metin || "";
+  m.className = "form-mesaj" + (metin ? (hata ? " hata" : " tamam") : "");
+}
+
+async function bekleyenleriGetir() {
+  yoneticiSifre = document.getElementById("yonSifre").value;
+  const alan = document.getElementById("yonListe");
+  alan.innerHTML = "";
+  if (!yoneticiSifre) return yoneticiMesaji("Yönetici şifresini girin.", true);
+  try {
+    const r = await fetch(WORKER_ADRES + "/api/admin/bekleyenler", { headers: { "X-Admin-Sifre": yoneticiSifre } });
+    const v = await r.json().catch(() => ({}));
+    if (!r.ok) return yoneticiMesaji(r.status === 401 ? "Şifre yanlış." : (v.hata || "Liste alınamadı."), true);
+    yoneticiMesaji(v.ustalar.length ? v.ustalar.length + " öneri onay bekliyor." : "Onay bekleyen öneri yok.", false);
+    v.ustalar.forEach(u => {
+      const satir = document.createElement("div");
+      satir.className = "usta-kart";
+      const ust = document.createElement("div"); ust.className = "usta-ust";
+      const ad = document.createElement("strong"); ad.textContent = u.ad;
+      ust.appendChild(ad); ust.appendChild(etiketOlustur(u.tur === "servis" ? "Servis" : "Usta", u.tur === "servis" ? "mavi" : "gri"));
+      satir.appendChild(ust);
+      const bilgi = document.createElement("div"); bilgi.className = "usta-neden";
+      bilgi.textContent = u.tel + " · " + u.araclar.map(aracTuruAdi).join(", ") + " · " + (u.markalar.length ? u.markalar.join(", ") : "Tüm markalar") + " · " + u.uzmanlik.map(uzmanlikAdi).join(", ");
+      satir.appendChild(bilgi);
+      const b = document.createElement("div"); b.className = "buton-ikili";
+      const on = document.createElement("button"); on.type = "button"; on.className = "btn-ara"; on.textContent = "Onayla";
+      on.onclick = () => oneriKarari(u.id, "onayla");
+      const red = document.createElement("button"); red.type = "button"; red.className = "btn-ikincil"; red.textContent = "Reddet";
+      red.onclick = () => oneriKarari(u.id, "reddet");
+      b.appendChild(on); b.appendChild(red); satir.appendChild(b);
+      alan.appendChild(satir);
+    });
+  } catch (e) { yoneticiMesaji("Sunucuya ulaşılamadı.", true); }
+}
+
+async function oneriKarari(id, karar) {
+  try {
+    const r = await fetch(WORKER_ADRES + "/api/admin/karar", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Sifre": yoneticiSifre }, body: JSON.stringify({ id, karar }) });
+    if (!r.ok) return yoneticiMesaji("İşlem yapılamadı.", true);
+    await sunucuyuYukle();
+    await bekleyenleriGetir();
+  } catch (e) { yoneticiMesaji("Sunucuya ulaşılamadı.", true); }
 }
 
 function ustaSil(id) {
