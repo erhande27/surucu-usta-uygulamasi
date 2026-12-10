@@ -32,8 +32,9 @@ export default {
       if (!kullaniciMetni.trim()) return json({ hata: "Boş istek" }, 400);
 
       if (!env.GEMINI_API_KEY) {
-        return json({ hata: "GEMINI_API_KEY tanımlı değil" }, 500);
-      }
+  return json({ hata: "GEMINI_API_KEY tanımlı değil (env boş)" }, 500);
+}
+
 
       const model = env.GEMINI_MODEL || "gemini-2.5-flash";
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
