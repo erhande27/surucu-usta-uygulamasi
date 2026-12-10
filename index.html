@@ -509,6 +509,36 @@ function kacis(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+/* Yapay zeka metnini güvenli biçimde (önce kaçışla) başlık / kalın / liste olarak gösterir */
+function aiMetinBicimle(metin) {
+  const satirlar = kacis(metin).split(/\r?\n/);
+  let html = "";
+  let acikListe = null; // "ul" | "ol" | null
+  const listeKapat = () => { if (acikListe) { html += "</" + acikListe + ">"; acikListe = null; } };
+  const satirIci = (s) => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+
+  satirlar.forEach(ham => {
+    const s = ham.trim();
+    let m;
+    if (!s) { listeKapat(); return; }
+    if ((m = s.match(/^#{1,4}\s+(.*)$/))) {
+      listeKapat();
+      html += '<div style="font-weight:bold;color:#86198f;margin:12px 0 4px;">' + satirIci(m[1]) + "</div>";
+    } else if ((m = s.match(/^[*\-•]\s+(.*)$/))) {
+      if (acikListe !== "ul") { listeKapat(); html += '<ul style="margin:4px 0;padding-left:20px;">'; acikListe = "ul"; }
+      html += "<li>" + satirIci(m[1]) + "</li>";
+    } else if ((m = s.match(/^\d+[.)]\s+(.*)$/))) {
+      if (acikListe !== "ol") { listeKapat(); html += '<ol style="margin:4px 0;padding-left:22px;">'; acikListe = "ol"; }
+      html += "<li>" + satirIci(m[1]) + "</li>";
+    } else {
+      listeKapat();
+      html += "<div style=\"margin:4px 0;\">" + satirIci(s) + "</div>";
+    }
+  });
+  listeKapat();
+  return html;
+}
+
 // Kısa anahtarlar (man, vw, c3...) başka kelimelerin içinde eşleşmesin diye kelime sınırı kullanır
 function anahtarVarMi(metin, anahtar) {
   if (anahtar.length > 3) return metin.includes(anahtar);
@@ -533,7 +563,58 @@ function kronikArizaBul(modelKucuk, yakitKucuk) {
 /* ============================================================
    OBD ÇÖZÜMLEME
    ============================================================ */
-function kodlariCozumle(kodAlani, notMetni) {
+/* Yakıt tipine göre metinleri sadeleştirmek için yardımcılar */
+function yakitProfili(yakit) {
+  const y = yakit || "";
+  return {
+    lpg: y.includes("LPG"),
+    dizel: y === "Dizel",
+    benzin: y === "Benzin" || y.includes("LPG"),
+    hibrit: y === "Hibrit",
+    elektrikli: y === "Elektrikli"
+  };
+}
+
+// Kayıttaki metni yakıta uygun hale getirir (ilgisiz LPG / buji-bobin bilgisini çıkarır)
+function yakitaGoreMetin(metin, p) {
+  let t = metin;
+  if (!p.lpg) {
+    t = t.replace(/yakıt\/LPG/g, "yakıt")
+         .replace("; LPG'li araçta LPG ayarı sık neden.", ".")
+         .replace("LPG'li araçta ateşleme zayıflığı sık; bobin", "Bobin")
+         .replace("yakıt/LPG basıncı", "yakıt basıncı")
+         .replace(", yakıt/LPG veya", ", yakıt veya");
+  }
+  if (p.dizel) {
+    t = t.replace("Buji, bobin, enjektör", "Enjektör, yakıt besleme, kompresyon")
+         .replace("Buji, bobin, yakıt, kompresyon", "Enjektör, yakıt besleme, kompresyon")
+         .replace("Bobin/buji set halinde değişir.", "Enjektör ve kompresyon kontrol edilmeli.")
+         .replace("; ateşleme bobini (benzinli) sık", "")
+         .replace("; benzinli ise bobin/buji", "")
+         .replace("Bobin yer değiştirip kod değişiyor mu test edilmeli.", "Enjektör yer değiştirip kod değişiyor mu test edilmeli.")
+         .replace("sensör, ateşleme, yakıt veya emisyon hattı", "sensör, enjektör/yakıt veya emisyon hattı");
+  }
+  return t;
+}
+
+function olasilikListesiniUyarla(liste, p) {
+  let l = liste.map(x => ({ ad: x.ad, p: x.p }));
+  if (!p.lpg) l = l.filter(x => x.ad !== "LPG ayarı");
+  l.forEach(x => {
+    if (!p.lpg) x.ad = x.ad.replace("Yakıt/LPG besleme", "Yakıt besleme");
+    if (p.dizel && x.ad === "Buji/bobin") x.ad = "Enjektör arızası";
+  });
+  const toplam = l.reduce((a, x) => a + x.p, 0);
+  if (toplam > 0 && toplam !== 100) {
+    l.forEach(x => { x.p = Math.round(x.p * 100 / toplam); });
+    const fark = 100 - l.reduce((a, x) => a + x.p, 0);
+    if (l.length) l[0].p += fark;
+  }
+  return l;
+}
+
+function kodlariCozumle(kodAlani, notMetni, yakit) {
+  const prof = yakitProfili(yakit);
   if (document.getElementById("kodYok").checked) return { satirlar: [], olasiliklar: [] };
   const birlesik = (kodAlani + " " + notMetni).toUpperCase();
   const bulunanlar = birlesik.match(/\b[PBCU][0-9]{4}\b/g) || [];
@@ -543,19 +624,19 @@ function kodlariCozumle(kodAlani, notMetni) {
     const kayit = OBD_SOZLUK[kod];
     let acik;
     if (kayit) {
-      acik = "• " + kod + ": " + kayit.aciklama;
-      if (kayit.deneyim) acik += "\n   💬 Deneyim: " + kayit.deneyim;
+      acik = "• " + kod + ": " + yakitaGoreMetin(kayit.aciklama, prof);
+      if (kayit.deneyim) acik += "\n   💬 Deneyim: " + yakitaGoreMetin(kayit.deneyim, prof);
     } else {
       const h = kod[0];
       let genel = "Genel kod; arıza cihazındaki tam açıklama ve canlı verilerle değerlendirilmeli.";
-      if (h === "P") genel = "Motor/şanzıman/yakıt/emisyon kodu; sensör, ateşleme, yakıt/LPG veya emisyon hattı.";
+      if (h === "P") genel = yakitaGoreMetin("Motor/şanzıman/yakıt/emisyon kodu; sensör, ateşleme, yakıt/LPG veya emisyon hattı.", prof).replace(", ateşleme, yakıt", prof.dizel ? ", enjektör/yakıt" : ", ateşleme, yakıt");
       if (h === "C") genel = "Şasi/fren/ABS/direksiyon/süspansiyon kodu; teker sensörü ve tesisat.";
       if (h === "B") genel = "Gövde/kabin/klima/airbag/aydınlatma kodu; gövde modülü ve soketler.";
       if (h === "U") genel = "İletişim (CAN-BUS) kodu; modüller arası hat, besleme, şase.";
       acik = "• " + kod + ": " + genel;
     }
     satirlar.push(acik);
-    if (OLASILIK_TABLOSU[kod]) olasiliklar.push({ kod, liste: OLASILIK_TABLOSU[kod] });
+    if (OLASILIK_TABLOSU[kod]) olasiliklar.push({ kod, liste: olasilikListesiniUyarla(OLASILIK_TABLOSU[kod], prof) });
   });
   return { satirlar, olasiliklar };
 }
@@ -591,13 +672,17 @@ function aciliyetHesapla(seciliLambalar, kodlar, notMetni, kosul) {
 function markaVeSinifNotuUret(modelKucuk, sinif, yakit, yil, sicaklik) {
   const notlar = [];
   if (icerir(sinif.toLowerCase(), ["kamyon","tır","çekici","otobüs","dorse","kamyonet"])) notlar.push("Sınıf / Ağır Vasıta (" + sinif + "): Hava basıncı ve kaçak, EBS/ABS/fren/körük, çekici-dorse hatları, şanzıman/retarder öncelikli.");
-  if (icerir(modelKucuk, ["opel","corsa","astra"])) notlar.push("Marka (Opel): Ateşleme bobini/buji, boğaz/EGR, klima, ön alt takım.");
-  if (icerir(modelKucuk, ["renault","clio","megane","fluence","kangoo"])) notlar.push("Marka (Renault): Ateşleme/sensör bağlantıları, kulak/burç, LPG ayarı.");
-  if (icerir(modelKucuk, ["fiat","egea","linea","doblo","fiorino","ducato"])) notlar.push("Marka (Fiat): Ön takım, fren/balata, LPG/yakıt karışımı, sensör.");
-  if (icerir(modelKucuk, ["volkswagen","vw","golf","polo","passat","jetta","caddy"])) notlar.push("Marka (VW): Ateşleme/emme kaçağı, şanzıman/kavrama, alt takım.");
-  if (yakit.includes("LPG")) notlar.push("Yakıt (Benzin & LPG): Sorun benzinde mi LPG'de mi? Regülatör/enjektör/filtre ve ateşleme kontrol.");
+  const p = yakitProfili(yakit);
+  if (icerir(modelKucuk, ["opel","corsa","astra"])) notlar.push(p.dizel ? "Marka (Opel): EGR/DPF, enjektör, klima, ön alt takım." : "Marka (Opel): Ateşleme bobini/buji, boğaz/EGR, klima, ön alt takım.");
+  if (icerir(modelKucuk, ["renault","clio","megane","fluence","kangoo"])) notlar.push(p.dizel ? "Marka (Renault): Sensör bağlantıları, kulak/burç, EGR/DPF." : "Marka (Renault): Ateşleme/sensör bağlantıları, kulak/burç" + (p.lpg ? ", LPG ayarı." : "."));
+  if (icerir(modelKucuk, ["fiat","egea","linea","doblo","fiorino","ducato"])) notlar.push("Marka (Fiat): Ön takım, fren/balata, " + (p.lpg ? "LPG/yakıt karışımı, " : "") + "sensör.");
+  if (icerir(modelKucuk, ["volkswagen","vw","golf","polo","passat","jetta","caddy"])) notlar.push(p.dizel ? "Marka (VW): Emme kaçağı/EGR/DPF, şanzıman/kavrama, alt takım." : "Marka (VW): Ateşleme/emme kaçağı, şanzıman/kavrama, alt takım.");
+  if (p.lpg) notlar.push("Yakıt (Benzin & LPG): Sorun benzinde mi LPG'de mi? Regülatör/enjektör/filtre ve ateşleme kontrol.");
   if (yil && yil <= 2012) notlar.push("Yaş (" + yil + "): Kauçuk/hortum/keçe sertleşmesi, koruma sacı teması, soket oksitlenmesi.");
-  if (typeof sicaklik === "number" && !isNaN(sicaklik) && sicaklik <= 0) notlar.push("Sıcaklık (" + sicaklik + "°C): Soğuk havada akü zayıflar, antifriz donma riski, LPG geçişi zorlaşır, lastik basıncı düşer.");
+  if (typeof sicaklik === "number" && !isNaN(sicaklik) && sicaklik <= 0) {
+    const ek = p.lpg ? "LPG geçişi zorlaşır, " : p.dizel ? "dizel yakıtta donma (parafin) ve kızdırma bujisi sorunu olabilir, " : "";
+    notlar.push("Sıcaklık (" + sicaklik + "°C): Soğuk havada akü zayıflar, antifriz donma riski, " + ek + "lastik basıncı düşer.");
+  }
   return notlar;
 }
 
@@ -605,7 +690,7 @@ function lambaAnaliziUret(seciliLambalar, yakit) {
   const satirlar = [];
   if (seciliLambalar.includes("lamba_yok")) return satirlar;
   seciliLambalar.forEach(kod => {
-    if (kod === "motor_ariza") satirlar.push("• Motor Arıza: Oksijen sensörü, ateşleme, MAF/MAP, EGR/boğaz kirliği veya yakıt/LPG karışımı." + (yakit.includes("LPG") ? " LPG'de karışım/ateşleme sık tetikler." : "") + " Yapılacak: OBD kodu okut.");
+    if (kod === "motor_ariza") satirlar.push("• Motor Arıza: " + (yakit === "Dizel" ? "MAF/MAP, EGR/DPF, enjektör, turbo veya yakıt sistemi." : "Oksijen sensörü, ateşleme, MAF/MAP, EGR/boğaz kirliği veya yakıt" + (yakit.includes("LPG") ? "/LPG karışımı. LPG'de karışım/ateşleme sık tetikler." : " karışımı.")) + " Yapılacak: OBD kodu okut.");
     if (kod === "aku_sarj") satirlar.push("• Akü / Şarj: Alternatör, kayış, akü/kutup/şase. Yapılacak: Şarj voltajı ölçtür.");
     if (kod === "yag_basinci") satirlar.push("• Yağ Basıncı: Kritik! Yağ eksikliği, pompa, müşür. Yapılacak: Güvenli yerde durup yağ kontrol.");
     if (kod === "hararet_su") satirlar.push("• Hararet / Su: Antifriz kaçağı, termostat, fan/devirdaim. Yapılacak: Dur, motor soğumadan kapak açma.");
@@ -620,7 +705,8 @@ function lambaAnaliziUret(seciliLambalar, yakit) {
   return satirlar;
 }
 
-function belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar) {
+function belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar, yakit) {
+  const prof = yakitProfili(yakit);
   const k = (notMetni + " " + modelKucuk + " " + sinif).toLowerCase();
   const ihtimaller = [];
   const yapilacaklar = [];
@@ -628,7 +714,26 @@ function belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar) 
   if (icerir(k, ["teker","cızırtı","cizirti","sürtme","surtme","balata","disk","fren","kaliper"]) || kosul.includes("Frende")) { ihtimaller.push("• Teker/Fren Cızırtı: Balata sac tırnağı, toz kalkanı, kaliper sıkışması veya davlumbaz teması."); yapilacaklar.push("Frene basınca ses değişiyor mu? Balata, disk, toz sacı ve davlumbaz kontrol."); }
   if (icerir(k, ["uğultu","ugultu","vınlama","vinlama","rulman","lastik","balans","rot"])) { ihtimaller.push("• Rulman/Lastik/Balans: Hıza bağlı uğultu → rulman, lastik diş kademesi veya balans."); yapilacaklar.push("Lastik basınç/diş aşınması, rulman ve rot-balans kontrol."); }
   if (icerir(k, ["tak","tık","tik","lok","ön takım","on takim","alt takım","alt takim","direksiyon","amortisör","amortisor","rotil","salıncak","salincak","z rot","boşluk","bosluk"]) || kosul.includes("Kasis")) { ihtimaller.push("• Alt Takım/Direksiyon: Kasis/tak/tık → Z rot, rotil, salıncak burcu, amortisör/takoz veya direksiyon boşluğu."); yapilacaklar.push("Liftte burç, rotil, Z rot, amortisör ve direksiyon boşluğu kontrol."); }
-  if (icerir(k, ["motor","rölanti","rolanti","tekle","çekiş","cekis","gaz","devir","stop","duman","egzoz","lpg","benzin","dizel","enjektör","enjektor","turbo"]) || kosul.includes("Rölantide") || kosul.includes("Yükte") || kosul.includes("Çalışmıyorken")) { ihtimaller.push("• Motor/Rölanti/Çekiş: Buji/bobin, emme kaçağı, boğaz/sensör/EGR, yakıt/LPG basıncı-enjektör veya turbo/egzoz."); yapilacaklar.push("Benzin-LPG ve rölanti-yük farkını not al; OBD tarama + yakıt/ateşleme/kaçak kontrol."); }
+  if (icerir(k, ["motor","rölanti","rolanti","tekle","çekiş","cekis","gaz","devir","stop","duman","egzoz","lpg","benzin","dizel","enjektör","enjektor","turbo"]) || kosul.includes("Rölantide") || kosul.includes("Yükte") || kosul.includes("Çalışmıyorken")) {
+    let motorNeden, motorYap;
+    if (prof.dizel) {
+      motorNeden = "• Motor/Rölanti/Çekiş: Enjektör/yakıt basıncı, emme kaçağı, EGR/DPF, turbo, kızdırma bujisi (soğukta) veya egzoz.";
+      motorYap = "Rölanti-yük farkını not al; OBD tarama + yakıt/enjektör/turbo/kaçak kontrol.";
+    } else if (prof.elektrikli) {
+      motorNeden = "• Güç/Çekiş: Batarya, invertör/sürücü ünitesi, şarj sistemi veya soğutma.";
+      motorYap = "Uyarıları ve şarj durumunu not al; yetkili serviste batarya/sistem taraması yaptır.";
+    } else if (prof.lpg) {
+      motorNeden = "• Motor/Rölanti/Çekiş: Buji/bobin, emme kaçağı, boğaz/sensör/EGR, yakıt/LPG basıncı-enjektör veya egzoz.";
+      motorYap = "Benzin-LPG ve rölanti-yük farkını not al; OBD tarama + yakıt/ateşleme/kaçak kontrol.";
+    } else if (yakit) {
+      motorNeden = "• Motor/Rölanti/Çekiş: Buji/bobin, emme kaçağı, boğaz/sensör/EGR, yakıt basıncı-enjektör veya egzoz.";
+      motorYap = "Rölanti-yük farkını not al; OBD tarama + yakıt/ateşleme/kaçak kontrol.";
+    } else {
+      motorNeden = "• Motor/Rölanti/Çekiş: Emme kaçağı, sensör/EGR, yakıt basıncı-enjektör, ateşleme (benzinli) veya turbo/egzoz.";
+      motorYap = "Rölanti-yük farkını not al; OBD tarama + yakıt/ateşleme/kaçak kontrol.";
+    }
+    ihtimaller.push(motorNeden); yapilacaklar.push(motorYap);
+  }
   if (icerir(k, ["klima","soğut","sogut","kalorifer","ısıt","isit","kompresör","kompresor","fan","üfle","ufle"])) { ihtimaller.push("• Klima/Kalorifer: Soğutmama → gaz kaçağı/eksik, kompresör, fan/polen; ısıtmama → petek, termostat, su devri."); yapilacaklar.push("Kompresör devreye giriyor mu, üfleme nasıl? Gaz/kaçak veya petek/termostat kontrol."); }
   if (icerir(k, ["akü","aku","şarj","sarj","marş","mars","elektrik","lamba","arıza ışığı","ariza isigi","ikaz","sigorta","sensör","sensor","far","cam"])) { ihtimaller.push("• Elektrik/Akü/Şarj: Akü ömrü/kutup/şase, alternatör, sigorta/röle, sensör veya tesisat/modül."); yapilacaklar.push("Akü/şarj voltajı ölçtür, ilgili sistem için arıza kodu okut."); }
   if (icerir(k, ["yağ","yag","su","antifriz","kaçak","kacak","damla","sızıntı","sizinti","hararet","radyatör","radyator","hortum"])) { ihtimaller.push("• Sıvı Kaçağı/Hararet: Hortum, kelepçe, radyatör, conta, keçe veya pompa sızdırması; hararet → soğutma devri."); yapilacaklar.push("Soğuk motorda yağ ve su seviyesi + kaçak izi kontrol; hararet yükselirse durdur."); }
@@ -640,6 +745,9 @@ function belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar) 
   return { ihtimaller, yapilacaklar };
 }
 
+/* Geçici: true iken hata mesajının altında Worker'ın döndürdüğü durum kodu ve yanıt görünür. Canlıya alırken false yapın. */
+const HATA_AYIKLAMA = true;
+
 async function yapayZekaCagir(kullaniciMetni) {
   const workerAdres = "https://surucu-usta-uygulamasi.erhandemirci-1984.workers.dev"; 
   
@@ -649,12 +757,18 @@ async function yapayZekaCagir(kullaniciMetni) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ metin: kullaniciMetni })
     });
-    if (!yanit.ok) return { ok: false, metin: "Yapay zeka şu an yanıt veremiyor." };
-    const veri = await yanit.json();
-    if (!veri.cevap) return { ok: false, metin: "Yapay zeka şu an yanıt veremiyor." };
-    return { ok: true, metin: veri.cevap };
+    const ham = await yanit.text();
+    let veri = null;
+    try { veri = JSON.parse(ham); } catch (e) { /* JSON değil */ }
+    const cevap = veri && (veri.cevap || veri.response || veri.reply || veri.text);
+    if (yanit.ok && cevap) return { ok: true, metin: cevap };
+
+    const ayrinti = "[Durum: " + yanit.status + "] " + (ham ? ham.slice(0, 300) : "boş yanıt");
+    console.warn("Worker yanıtı:", yanit.status, ham);
+    return { ok: false, metin: "Yapay zeka şu an yanıt veremiyor." + (HATA_AYIKLAMA ? "\n\n" + ayrinti : "") };
   } catch (hata) {
-    return { ok: false, metin: "Yapay zeka bağlantı hatası. Lütfen internetinizi kontrol edin." };
+    console.warn("Worker bağlantı hatası:", hata);
+    return { ok: false, metin: "Yapay zeka bağlantı hatası. Lütfen internetinizi kontrol edin." + (HATA_AYIKLAMA ? "\n\n[" + hata.name + ": " + hata.message + "]" : "") };
   }
 }
 
@@ -713,8 +827,8 @@ async function degerlendir() {
     notMetni = [bolge, ekNot, hassasiyet ? "Hassasiyet: " + hassasiyet : ""].filter(Boolean).join(" | ");
   }
 
-  const { satirlar: kodSatirlari, olasiliklar } = kodlariCozumle(arizaSekmesi ? kodAlani : "", notMetni);
-  const { ihtimaller, yapilacaklar } = belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar);
+  const { satirlar: kodSatirlari, olasiliklar } = kodlariCozumle(arizaSekmesi ? kodAlani : "", notMetni, yakit);
+  const { ihtimaller, yapilacaklar } = belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar, yakit);
   const lambaSatirlari = lambaAnaliziUret(seciliLambalar, yakit);
   const markaSatirlari = markaVeSinifNotuUret(modelKucuk, sinif, yakit, yil, sicaklik);
   const kronikler = kronikArizaBul(modelKucuk, yakitKucuk);
@@ -752,7 +866,8 @@ async function degerlendir() {
 
   if (kronikler.length > 0) {
     html += `<h4>⚠️ BU ARAÇTA SIK GÖRÜLEN KRONİK ARIZALAR</h4>`;
-    kronikler.forEach(k => { html += `<div class="kronik-kutu"><b>${k.sorun}</b><br><span style="font-size:12px;color:#7c2d12;">Çözüm: ${k.cozum}</span></div>`; });
+    const kProf = yakitProfili(yakit);
+    kronikler.forEach(k => { html += `<div class="kronik-kutu"><b>${yakitaGoreMetin(k.sorun, kProf)}</b><br><span style="font-size:12px;color:#7c2d12;">Çözüm: ${yakitaGoreMetin(k.cozum, kProf)}</span></div>`; });
   }
 
   html += `<h4>OLASI NEDENLER</h4><ul>`;
@@ -805,44 +920,7 @@ async function degerlendir() {
   document.getElementById("ustaKutu").classList.remove("gizli");
   ustalariBas();
   document.getElementById("sonucKutu").scrollIntoView({ behavior: "smooth", block: "start" });
-async function yapayZekaCagir(soruMetni) {
-  const WORKER_URL = "https://surucu-usta-uygulamasi.erhandemirci-1984.workers.dev";
 
-  try {
-    const yanit = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ metin: soruMetni }),
-    });
-
-    const veri = await yanit.json().catch(() => ({}));
-
-    if (!yanit.ok || veri.hata) {
-      return {
-        ok: false,
-        metin: `Hata: ${veri.hata || `Sunucu hatası (${yanit.status})`}`,
-      };
-    }
-
-    if (!veri.cevap) {
-      return {
-        ok: false,
-        metin: "Hata: Yapay zekadan boş yanıt döndü.",
-      };
-    }
-
-    return {
-      ok: true,
-      metin: veri.cevap,
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      metin: `Bağlantı hatası: ${err.message || "İstek gönderilemedi"}`,
-    };
-  }
-}
- 
   const aiSorusu = `Araç: ${yil} ${model} (${sinif || "sınıf belirtilmedi"}, ${yakit || "yakıt belirtilmedi"})` +
     (isNaN(sicaklik) ? "" : `, Sıcaklık: ${sicaklik}°C`) +
     `. Şikayet: ${notMetni || "belirtilmedi"}. Kodlar: ${(arizaSekmesi && kodAlani) || "yok"}. Lambalar: ${seciliLambalar.join(", ") || "yok"}. Lütfen bu bilgilere dayanarak mekanik bir uzman gibi detaylı bir teşhis yap.`;
@@ -852,13 +930,13 @@ async function yapayZekaCagir(soruMetni) {
 
   const aiKutu = document.getElementById("aiSonucKutu");
   if (aiKutu) {
-    aiKutu.innerHTML = `<b>🤖 Yapay Zeka Destekli Uzman Görüşü:</b><br><br>${kacis(aiCevap).replace(/\n/g, '<br>')}`;
+    aiKutu.innerHTML = `<b>🤖 Yapay Zeka Destekli Uzman Görüşü:</b><br><br>${aiMetinBicimle(aiCevap)}`;
   }
 
   let duz = `ARAÇ: ${yil} ${model} (${meta.join(" | ")})\nACİLİYET: ${etiket} — ${mesaj}\n`;
   if (durum.length) duz += `DURUM: ${durum.join(" | ")}\n`;
   if (notMetni) duz += `NOT: ${notMetni}\n`;
-  if (kronikler.length) { duz += `\nKRONİK ARIZALAR:\n`; kronikler.forEach(k => { duz += `• ${k.sorun}\n`; }); }
+  if (kronikler.length) { duz += `\nKRONİK ARIZALAR:\n`; kronikler.forEach(k => { duz += `• ${yakitaGoreMetin(k.sorun, yakitProfili(yakit))}\n`; }); }
   duz += `\nOLASI NEDENLER:\n${ihtimaller.join("\n")}\n`;
   duz += `\nYAPILACAKLAR:\n${yapilacaklar.map(y => "• " + y).join("\n")}\n`;
   duz += `\n🤖 YAPAY ZEKA GÖRÜŞÜ:\n${aiCevap}`;
