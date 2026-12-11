@@ -232,7 +232,7 @@ function canliCiz() {
     const stil = getComputedStyle(document.documentElement);
     g.clearRect(0, 0, c.width, c.height);
     g.lineWidth = 2;
-    g.strokeStyle = (stil.getPropertyValue("--vurgu") || "#1d6fe8").trim();
+    g.strokeStyle = (stil.getPropertyValue("--vurgu") || "#ff9500").trim();
     g.beginPath();
     for (let i = 0; i < veri.length; i++) {
       const x = i / (veri.length - 1) * c.width;
