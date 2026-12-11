@@ -288,15 +288,20 @@ async function ustaFormKaydet() {
   if (!uzmanlik.length) return formMesaji("En az bir uzmanlık alanı seçin.", true);
 
   const kayit = { tur, ad, tel: tel.tel, wp: tel.wp, araclar, markalar, uzmanlik };
+  const dogrudan = !!(yoneticiSifre && document.getElementById("ustaDogrudan") && document.getElementById("ustaDogrudan").checked);
   let sunucu = null;
   try {
-    const r = await fetch(WORKER_ADRES + "/api/usta-oner", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(kayit) });
+    const r = await fetch(WORKER_ADRES + (dogrudan ? "/api/admin/ekle" : "/api/usta-oner"), { method: "POST", headers: dogrudan ? { "Content-Type": "application/json", "X-Admin-Sifre": yoneticiSifre } : { "Content-Type": "application/json" }, body: JSON.stringify(kayit) });
     sunucu = { durum: r.status, veri: await r.json().catch(() => ({})) };
   } catch (e) { /* ulaşılamadı */ }
 
   let mesaj;
   if (sunucu && sunucu.durum === 200) {
-    mesaj = "Öneriniz alındı. Yönetici onayladıktan sonra tüm kullanıcılara görünür.";
+    mesaj = dogrudan ? "Yayınlandı: tüm kullanıcılara görünür." : "Öneriniz alındı. Yönetici onayladıktan sonra tüm kullanıcılara görünür.";
+    if (dogrudan) { await sunucuyuYukle(); if (yoneticiDurum === "onayli") yoneticiListele("onayli"); }
+  } else if (sunucu && sunucu.durum === 401) {
+    yoneticiSifre = ""; yoneticiDogrudanGoster(false);
+    return formMesaji("Yönetici şifresi geçersiz; panelden yeniden giriş yapın.", true);
   } else if (sunucu && sunucu.durum !== 503 && sunucu.durum !== 404) {
     return formMesaji(sunucu.veri.hata || "Öneri gönderilemedi.", true);   // doğrulama / limit hatası: kaydetme
   } else {
@@ -325,16 +330,27 @@ function yoneticiMesaji(metin, hata) {
   m.className = "form-mesaj" + (metin ? (hata ? " hata" : " tamam") : "");
 }
 
-async function bekleyenleriGetir() {
-  yoneticiSifre = document.getElementById("yonSifre").value;
+let yoneticiDurum = "bekliyor";   // panelde hangi liste açık: bekliyor | onayli
+
+function bekleyenleriGetir() { return yoneticiListele("bekliyor"); }
+function yayindakileriGetir() { return yoneticiListele("onayli"); }
+
+async function yoneticiListele(durum) {
+  yoneticiDurum = durum;
+  const girilen = document.getElementById("yonSifre").value;
+  if (girilen) yoneticiSifre = girilen;
   const alan = document.getElementById("yonListe");
   alan.innerHTML = "";
   if (!yoneticiSifre) return yoneticiMesaji("Yönetici şifresini girin.", true);
   try {
-    const r = await fetch(WORKER_ADRES + "/api/admin/bekleyenler", { headers: { "X-Admin-Sifre": yoneticiSifre } });
+    const r = await fetch(WORKER_ADRES + "/api/admin/liste?durum=" + durum, { headers: { "X-Admin-Sifre": yoneticiSifre } });
     const v = await r.json().catch(() => ({}));
-    if (!r.ok) return yoneticiMesaji(r.status === 401 ? "Şifre yanlış." : (v.hata || "Liste alınamadı."), true);
-    yoneticiMesaji(v.ustalar.length ? v.ustalar.length + " öneri onay bekliyor." : "Onay bekleyen öneri yok.", false);
+    if (!r.ok) { yoneticiSifre = ""; yoneticiDogrudanGoster(false); return yoneticiMesaji(r.status === 401 ? "Şifre yanlış." : (v.hata || "Liste alınamadı."), true); }
+    yoneticiDogrudanGoster(true);
+    const onayli = durum === "onayli";
+    yoneticiMesaji(v.ustalar.length
+      ? v.ustalar.length + (onayli ? " usta/servis yayında." : " öneri onay bekliyor.")
+      : (onayli ? "Yayında usta/servis yok." : "Onay bekleyen öneri yok."), false);
     v.ustalar.forEach(u => {
       const satir = document.createElement("div");
       satir.className = "usta-kart";
@@ -346,14 +362,27 @@ async function bekleyenleriGetir() {
       bilgi.textContent = u.tel + " · " + u.araclar.map(aracTuruAdi).join(", ") + " · " + (u.markalar.length ? u.markalar.join(", ") : "Tüm markalar") + " · " + u.uzmanlik.map(uzmanlikAdi).join(", ");
       satir.appendChild(bilgi);
       const b = document.createElement("div"); b.className = "buton-ikili";
-      const on = document.createElement("button"); on.type = "button"; on.className = "btn-ara"; on.textContent = "Onayla";
-      on.onclick = () => oneriKarari(u.id, "onayla");
-      const red = document.createElement("button"); red.type = "button"; red.className = "btn-ikincil"; red.textContent = "Reddet";
-      red.onclick = () => oneriKarari(u.id, "reddet");
-      b.appendChild(on); b.appendChild(red); satir.appendChild(b);
+      if (onayli) {
+        const sil = document.createElement("button"); sil.type = "button"; sil.className = "btn-kayit"; sil.textContent = "Sil / yayından kaldır";
+        sil.onclick = () => { if (confirm("\"" + u.ad + "\" kalıcı olarak silinsin mi?")) oneriKarari(u.id, "sil"); };
+        b.appendChild(sil);
+      } else {
+        const on = document.createElement("button"); on.type = "button"; on.className = "btn-ara"; on.textContent = "Onayla";
+        on.onclick = () => oneriKarari(u.id, "onayla");
+        const red = document.createElement("button"); red.type = "button"; red.className = "btn-ikincil"; red.textContent = "Reddet";
+        red.onclick = () => oneriKarari(u.id, "reddet");
+        b.appendChild(on); b.appendChild(red);
+      }
+      satir.appendChild(b);
       alan.appendChild(satir);
     });
   } catch (e) { yoneticiMesaji("Sunucuya ulaşılamadı.", true); }
+}
+
+function yoneticiDogrudanGoster(goster) {
+  const k = document.getElementById("ustaDogrudanKutu");
+  if (k) k.classList.toggle("gizli", !goster);
+  if (!goster) { const c = document.getElementById("ustaDogrudan"); if (c) c.checked = false; }
 }
 
 async function oneriKarari(id, karar) {
@@ -361,7 +390,7 @@ async function oneriKarari(id, karar) {
     const r = await fetch(WORKER_ADRES + "/api/admin/karar", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Sifre": yoneticiSifre }, body: JSON.stringify({ id, karar }) });
     if (!r.ok) return yoneticiMesaji("İşlem yapılamadı.", true);
     await sunucuyuYukle();
-    await bekleyenleriGetir();
+    await yoneticiListele(yoneticiDurum);
   } catch (e) { yoneticiMesaji("Sunucuya ulaşılamadı.", true); }
 }
 

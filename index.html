@@ -525,15 +525,17 @@
         <div id="ustaFormAraclar" class="cip-grid"></div>
         <div class="cip-baslik">Uzmanlık alanları</div>
         <div id="ustaFormUzmanlik" class="cip-grid"></div>
+        <label id="ustaDogrudanKutu" class="onay-cip gizli"><input id="ustaDogrudan" type="checkbox" /> Yönetici olarak doğrudan yayınla (onay beklemeden)</label>
         <button type="button" class="btn-birincil" style="margin-top:14px" onclick="ustaFormKaydet()">Öneriyi gönder</button>
         <div id="ustaFormMesaj" class="form-mesaj" role="status"></div>
 
         <div class="cip-baslik" style="margin-top:18px">Kayıtlarım</div>
         <div id="ustaKayitListesi"></div>
-        <div class="cip-baslik" style="margin-top:18px">Yönetici: onay bekleyen öneriler</div>
-        <div class="satir-ikili">
-          <input id="yonSifre" type="password" placeholder="Yönetici şifresi" autocomplete="off" />
+        <div class="cip-baslik" style="margin-top:18px">Yönetici paneli</div>
+        <input id="yonSifre" type="password" placeholder="Yönetici şifresi" autocomplete="off" />
+        <div class="buton-satir">
           <button type="button" class="btn-ikincil" onclick="bekleyenleriGetir()">Bekleyenleri göster</button>
+          <button type="button" class="btn-ikincil" onclick="yayindakileriGetir()">Yayındakileri göster</button>
         </div>
         <div id="yonMesaj" class="form-mesaj" role="status"></div>
         <div id="yonListe"></div>
