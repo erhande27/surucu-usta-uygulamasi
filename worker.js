@@ -1,7 +1,7 @@
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, X-Admin-Sifre",
+  "Access-Control-Allow-Headers": "Content-Type, X-Admin-Sifre, X-Cihaz",
 };
 
 const json = (obj, status = 200) =>
@@ -85,6 +85,8 @@ const IZINLI_ARAC = ["otomobil", "hafif_ticari", "kamyon", "tir", "otobus"];
 const IZINLI_UZMANLIK = ["mekanik", "sanziman", "elektrik", "elektrikli", "kaporta", "lpg", "klima"];
 const GUNLUK_AI_LIMITI = 20;        // aynı kişiden (IP özeti) 24 saatte en çok yapay zekâ sorgusu
 const DAKIKALIK_AI_LIMITI = 4;      // aynı kişiden 1 dakikada en çok sorgu (otomatik istekleri keser)
+const IP_GUNLUK_AI_LIMITI = 200;    // aynı IP'den (operatör IP'sini paylaşan çok kişi olabilir) gevşek üst sınır
+const IP_DAKIKALIK_AI_LIMITI = 25;
 const GUNLUK_ONERI_LIMITI = 5;     // aynı kişiden (IP özeti) 24 saatte en çok
 const MAKS_BEKLEYEN = 200;         // toplam bekleyen öneri tavanı
 
@@ -113,6 +115,14 @@ async function ipOzeti(request, env) {
 let kullanimTablosuHazir = false;
 
 /* Yapay zekâ ucu için kişi başı sınır. Kayıt tutulamazsa (DB yok/hata) sorgu engellenmez. */
+async function ozetle(deger, env) {
+  const veri = new TextEncoder().encode(deger + "|" + (env.ADMIN_SIFRE || "tuz"));
+  const ozet = await crypto.subtle.digest("SHA-256", veri);
+  return Array.from(new Uint8Array(ozet)).slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/* Sınır cihaza bağlıdır (uygulamanın ürettiği anonim kimlik, giriş gerektirmez). Operatörler çok kişiyi aynı IP'den
+   çıkardığı için IP'ye yalnızca gevşek bir üst sınır konur; geçerli cihaz kimliği yoksa sıkı sınır IP'ye uygulanır. */
 async function aiSinirKontrol(request, env) {
   if (!env.DB) return null;
   try {
@@ -121,11 +131,18 @@ async function aiSinirKontrol(request, env) {
       await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_ai_kullanim ON ai_kullanim (ip_hash, zaman)").run();
       kullanimTablosuHazir = true;
     }
-    const ip = await ipOzeti(request, env);
-    const r = await env.DB.prepare("SELECT COUNT(*) AS gun, SUM(CASE WHEN zaman > datetime('now', '-1 minute') THEN 1 ELSE 0 END) AS dk FROM ai_kullanim WHERE ip_hash = ? AND zaman > datetime('now', '-1 day')").bind(ip).first();
-    if (r && r.gun >= GUNLUK_AI_LIMITI) return "Günlük sorgu sınırına (" + GUNLUK_AI_LIMITI + ") ulaştınız. Yarın tekrar deneyebilirsiniz.";
-    if (r && (r.dk || 0) >= DAKIKALIK_AI_LIMITI) return "Çok hızlı sorgu gönderiyorsunuz. Lütfen bir dakika bekleyip tekrar deneyin.";
-    await env.DB.prepare("INSERT INTO ai_kullanim (ip_hash) VALUES (?)").bind(ip).run();
+    const cihazHam = request.headers.get("X-Cihaz") || "";
+    const cihazVar = /^[A-Za-z0-9_-]{16,64}$/.test(cihazHam);
+    const ip = "i:" + (await ipOzeti(request, env));
+    const kontroller = cihazVar
+      ? [{ anahtar: "c:" + (await ozetle(cihazHam, env)), gun: GUNLUK_AI_LIMITI, dk: DAKIKALIK_AI_LIMITI }, { anahtar: ip, gun: IP_GUNLUK_AI_LIMITI, dk: IP_DAKIKALIK_AI_LIMITI }]
+      : [{ anahtar: ip, gun: GUNLUK_AI_LIMITI, dk: DAKIKALIK_AI_LIMITI }];
+    for (const k of kontroller) {
+      const r = await env.DB.prepare("SELECT COUNT(*) AS gun, SUM(CASE WHEN zaman > datetime('now', '-1 minute') THEN 1 ELSE 0 END) AS dk FROM ai_kullanim WHERE ip_hash = ? AND zaman > datetime('now', '-1 day')").bind(k.anahtar).first();
+      if (r && r.gun >= k.gun) return "Günlük sorgu sınırına ulaştınız. Yarın tekrar deneyebilirsiniz.";
+      if (r && (r.dk || 0) >= k.dk) return "Çok hızlı sorgu gönderiyorsunuz. Lütfen bir dakika bekleyip tekrar deneyin.";
+    }
+    for (const k of kontroller) await env.DB.prepare("INSERT INTO ai_kullanim (ip_hash) VALUES (?)").bind(k.anahtar).run();
     if (Math.random() < 0.02) await env.DB.prepare("DELETE FROM ai_kullanim WHERE zaman < datetime('now', '-2 day')").run();
   } catch (e) { /* sınır kontrolü başarısızsa servisi durdurma */ }
   return null;
