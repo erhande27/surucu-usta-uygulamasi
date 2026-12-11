@@ -182,9 +182,20 @@ async function apiIsle(request, env, url) {
     if (!env.ADMIN_SIFRE) return json({ hata: "Yönetici şifresi sunucuda tanımlı değil" }, 503);
     if (!yoneticiMi(request, env)) return json({ hata: "Yetkisiz" }, 401);
 
-    if (request.method === "GET" && yol === "/api/admin/bekleyenler") {
-      const { results } = await env.DB.prepare("SELECT * FROM ustalar WHERE durum = 'bekliyor' ORDER BY id ASC LIMIT 200").all();
+    if (request.method === "GET" && (yol === "/api/admin/bekleyenler" || yol === "/api/admin/liste")) {
+      const onayli = yol === "/api/admin/liste" && url.searchParams.get("durum") === "onayli";
+      const { results } = await env.DB.prepare("SELECT * FROM ustalar WHERE durum = ? ORDER BY id " + (onayli ? "DESC" : "ASC") + " LIMIT 500").bind(onayli ? "onayli" : "bekliyor").all();
       return json({ ustalar: results.map(ustaSatiri) });
+    }
+    // Yönetici: öneri beklemeden doğrudan yayınla (sınır yok)
+    if (request.method === "POST" && yol === "/api/admin/ekle") {
+      const govde = await request.json().catch(() => null);
+      if (!govde || typeof govde !== "object") return json({ hata: "Geçersiz istek" }, 400);
+      const { kayit, hata } = oneriDogrula(govde);
+      if (hata) return json({ hata }, 400);
+      await env.DB.prepare("INSERT INTO ustalar (durum, tur, ad, tel, wp, araclar, markalar, uzmanlik, ip_hash) VALUES ('onayli', ?, ?, ?, ?, ?, ?, ?, NULL)")
+        .bind(kayit.tur, kayit.ad, kayit.tel, kayit.wp, JSON.stringify(kayit.araclar), JSON.stringify(kayit.markalar), JSON.stringify(kayit.uzmanlik)).run();
+      return json({ tamam: true });
     }
     if (request.method === "POST" && yol === "/api/admin/karar") {
       const b = await request.json().catch(() => ({}));
