@@ -1560,13 +1560,30 @@ function belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar, 
 /* Hata ayrıntısı (durum kodu ve yanıt) yalnızca adrese ?debug eklenince görünür; normal kullanıcıya teknik metin gösterilmez. */
 const HATA_AYIKLAMA = /[?&]debug\b/.test(location.search);
 
+/* Anonim cihaz kimliği: giriş gerektirmez, yalnızca kullanım sınırını kişiye değil cihaza bağlamak için kullanılır. */
+let cihazKimligiBellek = "";
+function cihazKimligi() {
+  try {
+    let k = localStorage.getItem("otofixCihaz");
+    if (!k || !/^[A-Za-z0-9_-]{16,64}$/.test(k)) {
+      const b = new Uint8Array(18); crypto.getRandomValues(b);
+      k = Array.from(b).map(x => x.toString(36).padStart(2, "0")).join("").slice(0, 32);
+      localStorage.setItem("otofixCihaz", k);
+    }
+    return k;
+  } catch (e) {
+    if (!cihazKimligiBellek) { const b = new Uint8Array(18); crypto.getRandomValues(b); cihazKimligiBellek = Array.from(b).map(x => x.toString(36).padStart(2, "0")).join("").slice(0, 32); }
+    return cihazKimligiBellek;
+  }
+}
+
 async function yapayZekaCagir(kullaniciMetni, medya) {
   const workerAdres = WORKER_ADRES;
   
   try {
     const yanit = await fetch(workerAdres, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Cihaz": cihazKimligi() },
       body: JSON.stringify({ metin: kullaniciMetni, medya: medya && medya.length ? medya : undefined })
     });
     const ham = await yanit.text();
