@@ -30,7 +30,7 @@ const UZMANLIKLAR = [
 /* Aynı çatı altındaki markalar tek marka gibi eşleşir (Tofaş üretir, Fiat markasıyla satılır) */
 const MARKA_ESLERI = [["fiat", "tofas"]];
 
-/* Örnek kayıtlar: numaralar sahte, kendi ustalarınızı ekledikten sonra "Örnekleri gizle" ile kaldırın */
+/* Örnek kayıtlar: numaralar sahte, varsayılan olarak gizlidir (yalnızca ?demo ile görünür) */
 const ORNEK_USTALAR = [
   { id: "ornek-1", ornek: true, tur: "usta", ad: "Usta Mehmet — Mekanik, Ses & Alt Takım", tel: "05000000001", wp: "905000000001",
     araclar: ["otomobil", "hafif_ticari"], markalar: [], uzmanlik: ["mekanik", "sanziman"] },
@@ -43,7 +43,8 @@ const ORNEK_USTALAR = [
 const USTA_ANAHTAR = "ustaKayitlari_v1";
 const ORNEK_GIZLI_ANAHTAR = "ustaOrnekGizli_v1";
 let ustaBellek = [];          // localStorage kullanılamazsa oturum boyunca burada tutulur
-let ornekGizliBellek = false;
+const DEMO_MODU = /[?&]demo\b/.test(location.search);   // örnek (sahte numaralı) kayıtlar yalnızca ?demo ile görünür
+let ornekGizliBellek = !DEMO_MODU;
 
 function depoOku(anahtar) {
   try { return localStorage.getItem(anahtar); } catch (e) { return undefined; }
@@ -63,7 +64,9 @@ function ozelUstalariKaydet(liste) {
 }
 function ornekGizliMi() {
   const v = depoOku(ORNEK_GIZLI_ANAHTAR);
-  return v === undefined ? ornekGizliBellek : v === "evet";
+  if (v === "evet") return true;
+  if (v === "hayir") return false;
+  return v === undefined ? ornekGizliBellek : !DEMO_MODU;
 }
 function tumUstalar() {
   return sunucuUstalar.concat(ozelUstalar(), ornekGizliMi() ? [] : ORNEK_USTALAR);
@@ -400,5 +403,6 @@ function kayitListesiniCiz() {
     alan.appendChild(satir);
   });
   const d = document.getElementById("ornekGizleBtn");
+  if (d && DEMO_MODU) d.classList.remove("gizli");
   if (d) d.textContent = ornekGizliMi() ? "Örnek kayıtları göster" : "Örnek kayıtları gizle";
 }
