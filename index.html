@@ -502,7 +502,7 @@
         </div>
         <div id="yonMesaj" class="form-mesaj" role="status"></div>
         <div id="yonListe"></div>
-        <button id="ornekGizleBtn" type="button" class="btn-ikincil kucuk" style="margin-top:10px" onclick="ornekGizleDegistir()">Örnek kayıtları gizle</button>
+        <button id="ornekGizleBtn" type="button" class="btn-ikincil kucuk gizli" style="margin-top:10px" onclick="ornekGizleDegistir()">Örnek kayıtları gizle</button>
       </div>
     </details>
   </main>
@@ -1380,11 +1380,14 @@ function aciliyetHesapla(seciliLambalar, kodlar, notMetni, kosul, ekler) {
 
   const stoplar = [];
   if (seciliLambalar.includes("yag_basinci")) stoplar.push("YAĞ BASINCI UYARISI! Motoru derhal durdurun, yağ seviyesini kontrol edin. Devam etmek motoru hurdaya çevirebilir.");
-  if (seciliLambalar.includes("hararet_su") || k.includes("hararet")) stoplar.push("HARARET UYARISI! Aracı güvenli yerde durdurun, motor soğumadan radyatör kapağını açmayın.");
-  if (seciliLambalar.includes("fren_balata") || k.includes("fren tutmuyor") || k.includes("fren kaçırıyor")) stoplar.push("FREN UYARISI! Fren hidroliği veya balata kritik seviyede olabilir. Aracı kullanmayın, çekici çağırın.");
-  if (seciliLambalar.includes("hava_fren_dorse") || k.includes("hava basıncı düş")) stoplar.push("HAVA/FREN/DORSE UYARISI! Basınç düşüşü ani fren kaybına yol açabilir. Aracı durdurun.");
+  if (seciliLambalar.includes("hararet_su") ) stoplar.push("HARARET UYARISI! Aracı güvenli yerde durdurun, motor soğumadan radyatör kapağını açmayın.");
+  if (seciliLambalar.includes("fren_balata") ) stoplar.push("FREN UYARISI! Fren hidroliği veya balata kritik seviyede olabilir. Aracı kullanmayın, çekici çağırın.");
+  if (seciliLambalar.includes("hava_fren_dorse") ) stoplar.push("HAVA/FREN/DORSE UYARISI! Basınç düşüşü ani fren kaybına yol açabilir. Aracı durdurun.");
   if (seciliLambalar.includes("direksiyon_eps") && k.includes("sertleş")) stoplar.push("DİREKSİYON SERTLEŞMESİ! EPS veya hidrolik arızası olabilir. Kontrolsüz sürmeyin.");
   if (seciliLambalar.includes("ev_yuksek_voltaj")) stoplar.push("YÜKSEK VOLTAJ / BATARYA UYARISI! Aracı güvenli yerde durdurup kapatın, turuncu kablolara dokunmayın; yetkili servise çekici ile taşıyın.");
+  /* Serbest metindeki kritik ifadeler (ör. "fren pedalı yere gidiyor", "havalı fren basıncı düşüyor") */
+  const kritik = kritikIfadeBul(notMetni + " " + kosul);
+  kritik.stoplar.forEach(x => { if (!stoplar.some(m => m.slice(0, 12) === x.mesaj.slice(0, 12))) stoplar.push(x.mesaj); });
   if (stoplar.length) { seviye = "stop"; mesaj = stoplar.join(" • "); }
 
   // Bilgi tabanı eşleşmeleri (elektrikli, şanzıman) acil/dikkat seviyesi taşıyorsa seviyeyi yükseltir (asla düşürmez)
@@ -1396,7 +1399,7 @@ function aciliyetHesapla(seciliLambalar, kodlar, notMetni, kosul, ekler) {
   if (seviye === "devam") {
     const uyari = liste.find(e => e.seviye === "dikkat");
     const lambaUyari = ["motor_ariza", "abs_esp_ebs", "airbag", "aku_sarj", "dizel_dpf_kizdirma", "lpg_yakit", "ev_guc_sinir", "ev_sarj", "ev_sogutma"].some(l => seciliLambalar.includes(l));
-    if (lambaUyari || kodlar.length > 0 || uyari) {
+    if (lambaUyari || kodlar.length > 0 || uyari || kritik.dikkat) {
       seviye = "dikkat";
       mesaj = "DİKKAT: Aracı kısa mesafede kullanabilirsiniz, ancak en kısa sürede ustaya gösterin. Belirti artarsa durdurun.";
     }
@@ -1512,8 +1515,8 @@ function belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar, 
   return { ihtimaller, yapilacaklar };
 }
 
-/* Geçici: true iken hata mesajının altında Worker'ın döndürdüğü durum kodu ve yanıt görünür. Canlıya alırken false yapın. */
-const HATA_AYIKLAMA = true;
+/* Hata ayrıntısı (durum kodu ve yanıt) yalnızca adrese ?debug eklenince görünür; normal kullanıcıya teknik metin gösterilmez. */
+const HATA_AYIKLAMA = /[?&]debug\b/.test(location.search);
 
 async function yapayZekaCagir(kullaniciMetni, medya) {
   const workerAdres = WORKER_ADRES;
