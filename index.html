@@ -259,90 +259,133 @@
   :root[data-tema="koyu"] .lamba-cip:has(input:checked), :root[data-tema="koyu"] .cip:has(input:checked) { color: var(--vurgu-koyu); }
   .tema-btn { margin-left: 8px; padding: 6px 10px; font-size: 16px; line-height: 1; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; color: #fff; }
   @media (max-width: 560px) { .tema-btn { margin-left: auto; } }
+
+  /* ================= Uygulama kabuğu (telefon uygulaması düzeni) ================= */
+  html { background: #06080b; }
+  html[data-tema="acik"] { background: #dfe5ee; }
+  body { background: transparent; background-image: none !important; margin: 0; -webkit-tap-highlight-color: transparent; }
+  .uyg { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; background: var(--zemin); position: relative; box-shadow: 0 0 0 1px var(--cizgi-acik), 0 0 70px rgba(0,0,0,.4); overflow-x: clip; }
+  .uyg .ust-bar { position: sticky; top: 0; z-index: 30; border-bottom-width: 2px; padding-top: env(safe-area-inset-top); }
+  .uyg .ust-ic { max-width: none; padding: 9px 12px; gap: 8px; }
+  .marka { display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; flex: none; }
+  .marka .logo { width: 40px; height: 40px; border-radius: 11px; }
+  .marka-yazi { display: flex; flex-direction: column; line-height: 1.1; }
+  .marka-yazi strong { font-size: 18px; font-weight: 800; letter-spacing: -.2px; }
+  .marka-yazi .fix { color: #ff9a3c; }
+  .marka-yazi small { font-size: 10.5px; color: #9fb1cb; margin-top: 2px; }
+  .arac-hap { margin-left: auto; min-width: 0; flex: 0 1 190px; display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; color: var(--yazi); text-align: left; transition: border-color .15s, transform .08s; }
+  .arac-hap:active { transform: scale(.97); }
+  .hap-ik { color: var(--turkuaz); flex: none; display: grid; }
+  .hap-ik svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .hap-metin { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+  .hap-metin strong { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hap-metin small { font-size: 10.5px; color: var(--soluk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hap-ok { color: var(--soluk); font-size: 11px; flex: none; }
+  .uyg .tema-btn { margin-left: 0; width: 38px; height: 38px; padding: 0; display: grid; place-items: center; flex: none; }
+  :root[data-tema] .arac-hap:hover { background: var(--kart); border-color: var(--turkuaz); }
+  :root[data-tema] .tema-btn:hover { background: rgba(255,255,255,.18); }
+
+  .icerik { padding: 14px 14px calc(92px + env(safe-area-inset-bottom)); }
+  .uyg .kutu { padding: 16px; margin-bottom: 14px; border-radius: 18px; }
+  .uyg .adim { display: none; }
+  .uyg .kutu-baslik { font-size: 16.5px; }
+  .uyg input, .uyg select, .uyg textarea { font-size: 16px; min-height: 46px; border-radius: 12px; }
+  .uyg textarea { min-height: 96px; }
+  .uyg button { min-height: 44px; }
+  .uyg .lamba-cip, .uyg .cip { min-height: 40px; }
+  .uyg .btn-birincil { min-height: 50px; border-radius: 14px; font-size: 16px; }
+  .uyg .satir-ikili { grid-template-columns: 1fr; }
+  .sayfa .satir-ikili { grid-template-columns: 1fr 1fr; gap: 10px; }
+  #ustaKutu .kutu-baslik { display: none; }
+  .ekran { display: none; }
+  .ekran.aktif { display: block; animation: ekranGir .32s cubic-bezier(.22,.8,.3,1) both; }
+  .ekran.aktif.sol { animation-name: ekranGirSol; }
+  @keyframes ekranGir { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+  @keyframes ekranGirSol { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+  @keyframes yukari { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  #sonucKutu:not(.gizli), #ustaKutu:not(.gizli) { animation: yukari .38s cubic-bezier(.22,.8,.3,1) both; }
+  #ekran-teshis.sonuc-modu #formKutu { display: none; }
+  #ekran-teshis.sonuc-modu #aracKart { display: none; }
+
+  .ekran-baslik { padding: 4px 2px 12px; }
+  .ekran-baslik h2 { font-size: 22px; font-weight: 800; letter-spacing: -.3px; }
+  .ekran-baslik p { margin: 3px 0 0; color: var(--soluk); font-size: 13.5px; }
+  .geri-btn { background: transparent; color: var(--vurgu-koyu); border: 0; padding: 4px 2px; min-height: 36px; font-size: 14.5px; font-weight: 700; }
+  :root[data-tema] .geri-btn:hover { background: transparent; }
+
+  .arac-kart { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px 16px; margin-bottom: 14px; background: var(--kart); color: var(--yazi); border: 1px solid var(--cizgi-acik); border-radius: 18px; box-shadow: var(--golge); }
+  .arac-kart:active { transform: scale(.985); }
+  :root[data-tema] .arac-kart:hover { background: var(--kart); }
+  .durum-nokta { width: 10px; height: 10px; border-radius: 50%; background: var(--sari); flex: none; box-shadow: 0 0 0 4px var(--sari-acik); }
+  .arac-kart.hazir .durum-nokta { background: var(--yesil); box-shadow: 0 0 0 4px var(--yesil-acik); }
+  .kart-metin { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+  .kart-etiket { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--soluk); }
+  .kart-metin strong { font-size: 16px; }
+  .kart-metin small { color: var(--soluk); font-size: 12.5px; }
+  .kart-eylem { color: var(--vurgu-koyu); font-weight: 700; font-size: 14px; flex: none; }
+
+  .bos-ekran { text-align: center; padding: 34px 18px; border: 1px dashed var(--cizgi); border-radius: 18px; color: var(--soluk); display: none; margin-bottom: 14px; }
+  .bos-ik { font-size: 34px; margin-bottom: 6px; }
+  .bos-ekran strong { display: block; color: var(--yazi); font-size: 16px; margin-bottom: 4px; }
+  .bos-ekran p { margin: 0 0 12px; font-size: 13.5px; }
+  #ekran-ustalar:has(#ustaKutu.gizli) #ustaBos { display: block; }
+  .uyg .sag-panel { position: static; }
+  .alt-bilgi-uyg { text-align: center; font-size: 12.5px; color: var(--soluk); padding: 6px 12px 12px; }
+  .alt-bilgi-uyg a { color: var(--vurgu-koyu); font-weight: 600; }
+
+  .alt-menu { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 40; display: flex; gap: 4px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--kart); border-top: 1px solid var(--cizgi-acik); box-shadow: 0 -6px 20px rgba(0,0,0,.18); }
+  .alt-menu button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; padding: 6px 4px; background: transparent; color: var(--soluk); border: 0; border-radius: 14px; font-size: 11.5px; font-weight: 700; position: relative; transition: color .2s, background .2s, transform .08s; }
+  .alt-menu button:active { transform: scale(.94); }
+  .alt-menu button svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s cubic-bezier(.22,.8,.3,1); }
+  .alt-menu button.aktif { color: var(--vurgu-koyu); background: var(--vurgu-acik); }
+  .alt-menu button.aktif svg { transform: translateY(-1px) scale(1.08); }
+  .alt-menu button.nokta::after { content: ""; position: absolute; top: 8px; left: calc(50% + 9px); width: 9px; height: 9px; border-radius: 50%; background: var(--kirmizi); box-shadow: 0 0 0 2px var(--kart); }
+  :root[data-tema] .alt-menu button:hover { background: transparent; }
+  :root[data-tema] .alt-menu button.aktif:hover { background: var(--vurgu-acik); }
+
+  .perde { position: fixed; inset: 0; background: rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: opacity .28s; z-index: 60; }
+  .perde.acik { opacity: 1; pointer-events: auto; }
+  .sayfa { position: fixed; left: 50%; bottom: 0; width: 100%; max-width: 480px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--kart); border-radius: 24px 24px 0 0; border: 1px solid var(--cizgi-acik); border-bottom: 0; transform: translate(-50%, 104%); visibility: hidden; transition: transform .34s cubic-bezier(.22,.8,.3,1), visibility 0s .34s; z-index: 61; padding-bottom: env(safe-area-inset-bottom); }
+  .sayfa.acik { transform: translate(-50%, 0); visibility: visible; transition: transform .34s cubic-bezier(.22,.8,.3,1), visibility 0s; }
+  .sayfa-tutac { width: 42px; height: 5px; border-radius: 3px; background: var(--cizgi); margin: 8px auto 0; }
+  .sayfa-ust { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 10px 18px 8px; background: var(--kart); }
+  .sayfa-ust h2 { font-size: 19px; font-weight: 800; }
+  .kapat-btn { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: var(--yuzey-2); color: var(--yazi); border: 1px solid var(--cizgi-acik); font-size: 15px; }
+  :root[data-tema] .kapat-btn:hover { background: var(--yuzey-3); }
+  .sayfa-ic { padding: 0 18px 22px; }
+  .sayfa-ic .btn-birincil { margin-top: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ekran.aktif, #sonucKutu:not(.gizli), #ustaKutu:not(.gizli) { animation: none; }
+    .sayfa, .sayfa.acik, .perde, .alt-menu button, .alt-menu button svg { transition: none; }
+  }
 </style>
 </head>
 <body>
+<div class="uyg" id="uyg">
 <header class="ust-bar">
   <div class="ust-ic">
-    <div class="logo"><img src="ikonlar/logo-ust.png" alt="OTOfix logosu" width="56" height="56" /></div>
-    <div>
-      <h1>OTO<span style="color:var(--vurgu-ac,#ff9a3c)">fix</span> <span style="color:var(--turkuaz);font-weight:600">· Araç Teşhis</span></h1>
-      <p>Araç ön teşhis asistanı · otomobil, ticari, ağır vasıta, elektrikli</p>
-    </div>
-    <span class="ust-rozet">Ön değerlendirme aracı</span>
+    <a class="marka" href="#teshis" aria-label="OTOfix ana ekran">
+      <span class="logo"><img src="ikonlar/logo-ust.png" alt="" width="40" height="40" /></span>
+      <span class="marka-yazi"><strong>OTO<span class="fix">fix</span></strong><small>Akıllı ön teşhis</small></span>
+    </a>
+    <button type="button" id="aracHap" class="arac-hap" onclick="aracSayfaAc()" aria-label="Aracı seç veya değiştir">
+      <span class="hap-ik"><svg viewBox="0 0 24 24"><path d="M5 16l1.5-5A2 2 0 0 1 8.4 9.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M3 16h18v3a1 1 0 0 1-1 1h-2v-1.5H6V20H4a1 1 0 0 1-1-1v-3z"/><circle cx="7.5" cy="13.5" r=".6"/><circle cx="16.5" cy="13.5" r=".6"/></svg></span>
+      <span class="hap-metin"><strong id="hapBaslik">Araç seçin</strong><small id="hapAlt">Sınıf · yakıt · yıl</small></span>
+      <span class="hap-ok">▾</span>
+    </button>
     <button type="button" id="temaBtn" class="tema-btn" aria-label="Açık veya koyu tema" onclick="temaDegistir()">☀</button>
   </div>
 </header>
 
-<div class="duzen">
-  <main>
-    <!-- 1. ARAÇ BİLGİLERİ -->
-    <section class="kutu">
-      <h2 class="kutu-baslik"><span class="adim">1</span>Araç bilgileri</h2>
-      <div class="satir-ikili">
-        <div>
-          <label for="aracSinif">Araç sınıfı</label>
-          <select id="aracSinif">
-            <option value="">Seçiniz</option>
-            <option>Otomobil</option><option>Kamyonet</option><option>Kamyon</option>
-            <option>Tır / Çekici</option><option>Otobüs</option><option>Dorse</option>
-          </select>
-        </div>
-        <div>
-          <label for="aracYil">Model yılı (2000–2026)</label>
-          <input id="aracYil" type="number" inputmode="numeric" min="2000" max="2026" placeholder="Örn: 2015" />
-        </div>
-      </div>
-      <div class="satir-ikili">
-        <div>
-          <label for="aracMarka">Marka</label>
-          <select id="aracMarka"><option value="">Seçiniz</option></select>
-        </div>
-        <div>
-          <label for="aracModelSec">Model</label>
-          <select id="aracModelSec" disabled><option value="">Önce marka seçin</option></select>
-        </div>
-      </div>
-      <div id="modelElleAlan" class="gizli">
-        <label for="aracModelElle">Model / motor (elle yaz)</label>
-        <input id="aracModelElle" type="text" autocomplete="off" placeholder="Örn: 320d, 1.5 dCi" />
-      </div>
-      <input id="aracModel" type="hidden" />
-      <div class="satir-ikili">
-        <div>
-          <label for="yakitTipi">Yakıt / aktarma tipi</label>
-          <select id="yakitTipi">
-            <option value="">Seçiniz</option>
-            <option>Benzin</option><option>Benzin &amp; LPG</option><option>Dizel</option>
-            <option>LPG</option><option>Hibrit</option><option>Elektrikli</option>
-          </select>
-        </div>
-        <div id="sanzimanAlan">
-          <label for="sanzimanTipi">Şanzıman</label>
-          <select id="sanzimanTipi">
-            <option value="">Seçiniz</option>
-            <option value="manuel">Manuel</option>
-            <option value="otomatik_genel">Otomatik (tipini bilmiyorum)</option>
-            <option value="tork">Otomatik — tork konvertörlü (klasik)</option>
-            <option value="dct">Çift kavramalı (DSG / EDC / DCT / PowerShift)</option>
-            <option value="cvt">CVT (sürekli değişken)</option>
-            <option value="amt">Robotik / yarı otomatik (Dualogic, Easytronic, I-Shift…)</option>
-            <option value="agir">Ağır vasıta otomatik (retarderli)</option>
-          </select>
-        </div>
-      </div>
-      <div class="satir-ikili">
-        <div>
-          <label for="ortamSicaklik">Ortam sıcaklığı (°C)</label>
-          <input id="ortamSicaklik" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn: 12 veya -5" />
-          <div class="alan-ipucu">Eksi değer için <b>-</b> yoksa <b>0-5</b> yaz, otomatik düzeltilir.</div>
-        </div>
-        <div></div>
-      </div>
-    </section>
-
-    <!-- 2. ARIZA / KAPORTA -->
-    <section class="kutu">
+<main class="icerik" id="icerik">
+  <section class="ekran aktif" id="ekran-teshis" aria-label="Teşhis">
+    <button type="button" id="aracKart" class="arac-kart" onclick="aracSayfaAc()">
+      <span class="durum-nokta"></span>
+      <span class="kart-metin"><span class="kart-etiket">Araç</span><strong id="kartBaslik">Aracınızı seçin</strong><small id="kartAlt">Sınıf, marka, model ve yıl gerekli</small></span>
+      <span class="kart-eylem" id="kartEylem">Seç ›</span>
+    </button>
+    <section class="kutu" id="formKutu">
       <h2 class="kutu-baslik"><span class="adim">2</span>Arıza / hasar detayı</h2>
       <div class="sekme-satiri" role="tablist">
         <button id="btnAriza" type="button" class="aktif" onclick="sekmeDegistir('ariza')">Arıza, ses &amp; gösterge</button>
@@ -481,22 +524,23 @@
 
       <button type="button" class="btn-birincil" onclick="degerlendir()">Ön değerlendirme yap</button>
     </section>
-
-    <!-- 3. SONUÇ -->
     <section id="sonucKutu" class="kutu gizli">
-      <h3 class="kutu-baslik"><span class="adim">3</span>Ön değerlendirme</h3>
+      <button type="button" class="geri-btn" onclick="teshisGorunumu('form')">‹ Şikâyeti düzenle</button>
+      <h3 class="kutu-baslik">Ön değerlendirme</h3>
       <div id="aciliyetBand"></div>
       <div id="sonucYazi" class="analiz-blok"></div>
+      <button type="button" class="btn-birincil" onclick="sekmeAc('ustalar')">Uygun usta ve servisleri gör ›</button>
       <button type="button" class="btn-yeni" onclick="yeniSorgulama()">Yeni sorgulama (temizle)</button>
     </section>
+  </section>
 
-    <!-- 4. USTALAR -->
+  <section class="ekran" id="ekran-ustalar" aria-label="Ustalar">
+    <div class="ekran-baslik"><h2>Usta ve servisler</h2><p>Teşhis ettiğiniz araç türüne uygun olanlar listelenir.</p></div>
+    <div id="ustaBos" class="bos-ekran"><div class="bos-ik">🔧</div><strong>Henüz teşhis yapılmadı</strong><p>Arızayı yazıp "Ön değerlendirme yap"a basın; aracınıza uygun usta ve servisler burada çıkar.</p><button type="button" class="btn-birincil" onclick="sekmeAc('teshis')">Teşhise başla</button></div>
     <section id="ustaKutu" class="kutu gizli">
-      <h3 class="kutu-baslik"><span class="adim">4</span>Aracınıza uygun usta ve servisler</h3>
+      <h3 class="kutu-baslik">Aracınıza uygun usta ve servisler</h3>
       <div id="ustaListe"></div>
     </section>
-
-    <!-- USTA / SERVİS YÖNETİMİ -->
     <details class="kutu acilir" id="ustaYonetim" style="padding:0">
       <summary style="padding:16px 20px;font-size:16px;font-weight:700">Usta / servis ekle ve yönet</summary>
       <div class="acilir-ic" style="padding:0 20px 20px">
@@ -544,9 +588,11 @@
         <button id="ornekGizleBtn" type="button" class="btn-ikincil kucuk gizli" style="margin-top:10px" onclick="ornekGizleDegistir()">Örnek kayıtları gizle</button>
       </div>
     </details>
-  </main>
+  </section>
 
-  <aside class="sag-panel">
+  <section class="ekran" id="ekran-rehber" aria-label="Rehber">
+    <div class="ekran-baslik"><h2>Rehber</h2><p>Seçtiğiniz araca göre bakım bilgileri ve önemli uyarılar.</p></div>
+    <div class="sag-panel">
     <div class="sag-kart">
       <h4><svg viewBox="0 0 24 24"><path d="M12 2.7s7 7.2 7 12.1a7 7 0 0 1-14 0C5 9.9 12 2.7 12 2.7z"/></svg>Motor yağı</h4>
       <div id="yagBilgi"><span class="bos">Araç seçilince gösterilir</span></div>
@@ -565,9 +611,90 @@
         <li>Acil: <b>112</b> · Trafik: <b>154</b></li>
       </ul>
     </div>
-  </aside>
+  </div>
+    <div class="alt-bilgi-uyg">OTOfix ön değerlendirme aracıdır; servis muayenesinin yerini tutmaz.<br /><a href="gizlilik.html">Gizlilik Politikası</a></div>
+  </section>
+</main>
+
+<nav class="alt-menu" id="altMenu" aria-label="Ana menü">
+  <button type="button" data-sekme="teshis" class="aktif" onclick="sekmeAc('teshis')"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg><span>Teşhis</span></button>
+  <button type="button" data-sekme="ustalar" onclick="sekmeAc('ustalar')"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Ustalar</span></button>
+  <button type="button" data-sekme="rehber" onclick="sekmeAc('rehber')"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5z"/><path d="M8 7h6M8 11h6"/></svg><span>Rehber</span></button>
+</nav>
+
+<div class="perde" id="perde" onclick="aracSayfaKapat()"></div>
+<div class="sayfa" id="aracSayfa" role="dialog" aria-modal="true" aria-labelledby="aracSayfaBaslik">
+  <div class="sayfa-tutac" aria-hidden="true"></div>
+  <div class="sayfa-ust"><h2 id="aracSayfaBaslik">Araç bilgileri</h2><button type="button" class="kapat-btn" onclick="aracSayfaKapat()" aria-label="Kapat">✕</button></div>
+  <div class="sayfa-ic">
+    
+      
+      <div class="satir-ikili">
+        <div>
+          <label for="aracSinif">Araç sınıfı</label>
+          <select id="aracSinif">
+            <option value="">Seçiniz</option>
+            <option>Otomobil</option><option>Kamyonet</option><option>Kamyon</option>
+            <option>Tır / Çekici</option><option>Otobüs</option><option>Dorse</option>
+          </select>
+        </div>
+        <div>
+          <label for="aracYil">Model yılı (2000–2026)</label>
+          <input id="aracYil" type="number" inputmode="numeric" min="2000" max="2026" placeholder="Örn: 2015" />
+        </div>
+      </div>
+      <div class="satir-ikili">
+        <div>
+          <label for="aracMarka">Marka</label>
+          <select id="aracMarka"><option value="">Seçiniz</option></select>
+        </div>
+        <div>
+          <label for="aracModelSec">Model</label>
+          <select id="aracModelSec" disabled><option value="">Önce marka seçin</option></select>
+        </div>
+      </div>
+      <div id="modelElleAlan" class="gizli">
+        <label for="aracModelElle">Model / motor (elle yaz)</label>
+        <input id="aracModelElle" type="text" autocomplete="off" placeholder="Örn: 320d, 1.5 dCi" />
+      </div>
+      <input id="aracModel" type="hidden" />
+      <div class="satir-ikili">
+        <div>
+          <label for="yakitTipi">Yakıt / aktarma tipi</label>
+          <select id="yakitTipi">
+            <option value="">Seçiniz</option>
+            <option>Benzin</option><option>Benzin &amp; LPG</option><option>Dizel</option>
+            <option>LPG</option><option>Hibrit</option><option>Elektrikli</option>
+          </select>
+        </div>
+        <div id="sanzimanAlan">
+          <label for="sanzimanTipi">Şanzıman</label>
+          <select id="sanzimanTipi">
+            <option value="">Seçiniz</option>
+            <option value="manuel">Manuel</option>
+            <option value="otomatik_genel">Otomatik (tipini bilmiyorum)</option>
+            <option value="tork">Otomatik — tork konvertörlü (klasik)</option>
+            <option value="dct">Çift kavramalı (DSG / EDC / DCT / PowerShift)</option>
+            <option value="cvt">CVT (sürekli değişken)</option>
+            <option value="amt">Robotik / yarı otomatik (Dualogic, Easytronic, I-Shift…)</option>
+            <option value="agir">Ağır vasıta otomatik (retarderli)</option>
+          </select>
+        </div>
+      </div>
+      <div class="satir-ikili">
+        <div>
+          <label for="ortamSicaklik">Ortam sıcaklığı (°C)</label>
+          <input id="ortamSicaklik" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn: 12 veya -5" />
+          <div class="alan-ipucu">Eksi değer için <b>-</b> yoksa <b>0-5</b> yaz, otomatik düzeltilir.</div>
+        </div>
+        <div></div>
+      </div>
+    
+    <div id="aracSayfaMesaj" class="form-mesaj" role="status"></div>
+    <button type="button" class="btn-birincil" onclick="aracSayfaKaydet()">Kaydet ve devam et</button>
+  </div>
 </div>
-<div class="alt-bilgi">Sürücü &amp; Usta · Ön değerlendirme aracıdır, servis muayenesinin yerini tutmaz.</div>
+</div>
 
 <script src="ortak.js"></script>
 <script src="kb-elektrikli.js"></script>
@@ -1690,8 +1817,8 @@ async function degerlendir() {
   const arizaSekmesi = aktifSekme === "ariza";
 
   const maxYil = new Date().getFullYear() + 1;
-  if (!sinif) { alert("Lütfen araç sınıfını seç: usta önerileri araç türüne göre yapılır."); return; }
-  if (!yil || yil < 2000 || yil > maxYil) { alert("Lütfen 2000 ile " + maxYil + " arasında bir model yılı gir."); return; }
+  if (!sinif) { aracSayfaAc("Önce araç sınıfını seçin: usta önerileri araç türüne göre yapılır."); return; }
+  if (!yil || yil < 2000 || yil > maxYil) { aracSayfaAc("Lütfen 2000 ile " + maxYil + " arasında bir model yılı girin."); return; }
 
   const medyaPaket = arizaSekmesi ? medyaPaketiHazirla() : { parcalar: [], aciklama: "" };
   if (arizaSekmesi && !kodYok && !kodAlani && !document.getElementById("arizaNot").value.trim() && !medyaPaket.parcalar.length) {
@@ -1830,7 +1957,7 @@ async function degerlendir() {
     metin: [notMetni, kosul, seciliLambalar.map(lambaAdi).join(" ")].join(" "),
     sanziman: sanzGoster
   });
-  document.getElementById("sonucKutu").scrollIntoView({ behavior: "smooth", block: "start" });
+  teshisGorunumu("sonuc");
 
   /* ---- Yapay zeka istemi: yazılan şikâyet odak; yerel bulgular yalnızca ipucu ---- */
   const sanzAd = sanzimanSecim && sanzimanSecim !== "bilmiyorum" ? (document.querySelector('#sanzimanTipi option[value="' + sanzimanSecim + '"]') || {}).textContent : "";
@@ -1896,6 +2023,8 @@ function yeniSorgulama() {
   medyaSifirla();
   document.getElementById("sonucKutu").classList.add("gizli");
   document.getElementById("ustaKutu").classList.add("gizli");
+  teshisGorunumu("form");
+  aracHapGuncelle();
   document.getElementById("sonucYazi").innerHTML = "";
   document.getElementById("aciliyetBand").innerHTML = "";
   document.getElementById("ustaListe").innerHTML = "";
@@ -1911,6 +2040,94 @@ ustaFormuHazirla();
 sunucuyuYukle();
 </script>
 <script>
+/* ===== Uygulama kabuğu: ekranlar, alt menü, araç alt sayfası ===== */
+var SEKMELER = ["teshis", "ustalar", "rehber"];
+var aktifEkran = "teshis";
+var sayfaAcik = false;
+var sayfaPushed = false;
+
+function ekranGoster(ad) {
+  if (SEKMELER.indexOf(ad) < 0) ad = "teshis";
+  var eski = SEKMELER.indexOf(aktifEkran), yeni = SEKMELER.indexOf(ad);
+  document.querySelectorAll(".ekran").forEach(function (e) { e.classList.remove("aktif", "sol"); });
+  var hedef = document.getElementById("ekran-" + ad);
+  if (yeni < eski) hedef.classList.add("sol");
+  hedef.classList.add("aktif");
+  document.querySelectorAll("#altMenu button").forEach(function (b) {
+    var a = b.getAttribute("data-sekme") === ad;
+    b.classList.toggle("aktif", a);
+    if (a) b.classList.remove("nokta");
+  });
+  if (ad !== aktifEkran) window.scrollTo(0, 0);
+  aktifEkran = ad;
+}
+
+function sayfaGoster(ac) {
+  sayfaAcik = ac;
+  document.getElementById("aracSayfa").classList.toggle("acik", ac);
+  document.getElementById("perde").classList.toggle("acik", ac);
+  document.documentElement.style.overflow = ac ? "hidden" : "";
+  if (!ac) aracHapGuncelle();
+}
+
+function yonlendir() {
+  var h = location.hash.replace("#", "");
+  if (h === "arac") { sayfaGoster(true); return; }
+  if (sayfaAcik) sayfaGoster(false);
+  ekranGoster(h);
+}
+function sekmeAc(ad) { if (location.hash.replace("#", "") === ad) { yonlendir(); } else { location.hash = ad; } }
+function aracSayfaAc(mesaj) {
+  var m = document.getElementById("aracSayfaMesaj");
+  m.textContent = mesaj || ""; m.className = "form-mesaj" + (mesaj ? " hata" : "");
+  if (!sayfaAcik) { sayfaPushed = true; location.hash = "arac"; }
+}
+function aracSayfaKapat() {
+  if (!sayfaAcik) return;
+  if (sayfaPushed) { sayfaPushed = false; history.back(); } else { location.hash = aktifEkran; }
+}
+function aracSayfaKaydet() {
+  var sinif = document.getElementById("aracSinif").value, yil = Number(document.getElementById("aracYil").value);
+  var maxYil = new Date().getFullYear() + 1, m = document.getElementById("aracSayfaMesaj");
+  var hata = !sinif ? "Araç sınıfını seçin: usta önerileri araç türüne göre yapılır." : (!yil || yil < 2000 || yil > maxYil) ? "Model yılını " + 2000 + "–" + maxYil + " arasında girin." : "";
+  if (hata) { m.textContent = hata; m.className = "form-mesaj hata"; return; }
+  m.textContent = ""; m.className = "form-mesaj";
+  aracSayfaKapat();
+}
+
+function teshisGorunumu(mod) {
+  document.getElementById("ekran-teshis").classList.toggle("sonuc-modu", mod === "sonuc");
+  window.scrollTo(0, 0);
+  if (mod === "sonuc" && aktifEkran !== "ustalar") document.querySelector('#altMenu [data-sekme="ustalar"]').classList.add("nokta");
+}
+
+function aracHapGuncelle() {
+  var v = function (id) { var e = document.getElementById(id); return e ? e.value : ""; };
+  var sinif = v("aracSinif"), marka = v("aracMarka"), model = v("aracModelSec") || v("aracModelElle"), yakit = v("yakitTipi"), yil = v("aracYil");
+  var baslik = (marka + " " + model).trim() || sinif || "Araç seçin";
+  var alt = [sinif && (marka || model) ? sinif : "", yakit, yil].filter(Boolean).join(" · ") || "Sınıf · yakıt · yıl";
+  document.getElementById("hapBaslik").textContent = baslik;
+  document.getElementById("hapAlt").textContent = alt;
+  var hazir = !!(sinif && yil);
+  document.getElementById("kartBaslik").textContent = hazir ? baslik : "Aracınızı seçin";
+  document.getElementById("kartAlt").textContent = hazir ? alt : "Sınıf, marka, model ve yıl gerekli";
+  document.getElementById("kartEylem").textContent = hazir ? "Değiştir ›" : "Seç ›";
+  document.getElementById("aracKart").classList.toggle("hazir", hazir);
+}
+
+(function () {
+  var sayfa = document.getElementById("aracSayfa");
+  sayfa.addEventListener("input", aracHapGuncelle);
+  sayfa.addEventListener("change", aracHapGuncelle);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && sayfaAcik) aracSayfaKapat(); });
+  window.addEventListener("hashchange", yonlendir);
+  if (/[?&]yonetici\b/.test(location.search)) history.replaceState(null, "", location.pathname + location.search + "#ustalar");
+  else if (location.hash === "#arac") history.replaceState(null, "", location.pathname + location.search + "#teshis");
+  aracHapGuncelle();
+  yonlendir();
+})();
+</script>
+<script>
 function temaDegistir() {
   var koyuYap = document.documentElement.getAttribute("data-tema") !== "koyu";
   document.documentElement.setAttribute("data-tema", koyuYap ? "koyu" : "acik");
@@ -1920,7 +2137,6 @@ function temaDegistir() {
 function temaDugmesi() { var b = document.getElementById("temaBtn"); if (b) b.textContent = document.documentElement.getAttribute("data-tema") === "koyu" ? "☀" : "☾"; }
 temaDugmesi();
 </script>
-<footer style="max-width:1120px;margin:0 auto;padding:0 16px 28px;text-align:center;font-size:13px;color:var(--soluk)">OTOfix · Ön değerlendirme aracıdır, kesin teşhis değildir · <a href="gizlilik.html" style="color:var(--vurgu-koyu)">Gizlilik Politikası</a></footer>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }); }</script>
 </body>
 </html>
