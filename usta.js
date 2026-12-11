@@ -330,6 +330,16 @@ function yoneticiMesaji(metin, hata) {
   m.className = "form-mesaj" + (metin ? (hata ? " hata" : " tamam") : "");
 }
 
+/* Yönetici bölümü herkese görünmez: yalnızca adrese ?yonetici eklenince açılır (güvenlik şifre ile sunucuda zaten sağlanır). */
+(function () {
+  if (/[?&]yonetici\b/.test(location.search)) {
+    const k = document.getElementById("yonetimKutu");
+    if (k) k.classList.remove("gizli");
+    const d = document.getElementById("ustaYonetim");
+    if (d) d.open = true;
+  }
+})();
+
 let yoneticiDurum = "bekliyor";   // panelde hangi liste açık: bekliyor | onayli
 
 function bekleyenleriGetir() { return yoneticiListele("bekliyor"); }
