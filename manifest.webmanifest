@@ -1,6 +1,6 @@
 {
-  "name": "FIX Araç Ön Teşhis Asistanı",
-  "short_name": "FIX",
+  "name": "OTOfix Araç Ön Teşhis Asistanı",
+  "short_name": "OTOfix",
   "description": "Araç arızası ön teşhisi, uygun usta ve servis eşleştirme",
   "lang": "tr",
   "start_url": "/",
