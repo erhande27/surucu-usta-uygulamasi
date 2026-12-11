@@ -83,6 +83,8 @@ function medyaParcalari(medya) {
    ============================================================ */
 const IZINLI_ARAC = ["otomobil", "hafif_ticari", "kamyon", "tir", "otobus"];
 const IZINLI_UZMANLIK = ["mekanik", "sanziman", "elektrik", "elektrikli", "kaporta", "lpg", "klima"];
+const GUNLUK_AI_LIMITI = 20;        // aynı kişiden (IP özeti) 24 saatte en çok yapay zekâ sorgusu
+const DAKIKALIK_AI_LIMITI = 4;      // aynı kişiden 1 dakikada en çok sorgu (otomatik istekleri keser)
 const GUNLUK_ONERI_LIMITI = 5;     // aynı kişiden (IP özeti) 24 saatte en çok
 const MAKS_BEKLEYEN = 200;         // toplam bekleyen öneri tavanı
 
@@ -106,6 +108,27 @@ async function ipOzeti(request, env) {
   const veri = new TextEncoder().encode(ip + "|" + (env.ADMIN_SIFRE || "tuz"));
   const ozet = await crypto.subtle.digest("SHA-256", veri);
   return Array.from(new Uint8Array(ozet)).slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+let kullanimTablosuHazir = false;
+
+/* Yapay zekâ ucu için kişi başı sınır. Kayıt tutulamazsa (DB yok/hata) sorgu engellenmez. */
+async function aiSinirKontrol(request, env) {
+  if (!env.DB) return null;
+  try {
+    if (!kullanimTablosuHazir) {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS ai_kullanim (ip_hash TEXT NOT NULL, zaman TEXT NOT NULL DEFAULT (datetime('now')))").run();
+      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_ai_kullanim ON ai_kullanim (ip_hash, zaman)").run();
+      kullanimTablosuHazir = true;
+    }
+    const ip = await ipOzeti(request, env);
+    const r = await env.DB.prepare("SELECT COUNT(*) AS gun, SUM(CASE WHEN zaman > datetime('now', '-1 minute') THEN 1 ELSE 0 END) AS dk FROM ai_kullanim WHERE ip_hash = ? AND zaman > datetime('now', '-1 day')").bind(ip).first();
+    if (r && r.gun >= GUNLUK_AI_LIMITI) return "Günlük sorgu sınırına (" + GUNLUK_AI_LIMITI + ") ulaştınız. Yarın tekrar deneyebilirsiniz.";
+    if (r && (r.dk || 0) >= DAKIKALIK_AI_LIMITI) return "Çok hızlı sorgu gönderiyorsunuz. Lütfen bir dakika bekleyip tekrar deneyin.";
+    await env.DB.prepare("INSERT INTO ai_kullanim (ip_hash) VALUES (?)").bind(ip).run();
+    if (Math.random() < 0.02) await env.DB.prepare("DELETE FROM ai_kullanim WHERE zaman < datetime('now', '-2 day')").run();
+  } catch (e) { /* sınır kontrolü başarısızsa servisi durdurma */ }
+  return null;
 }
 
 function yoneticiMi(request, env) {
@@ -201,6 +224,9 @@ export default {
 
       const { parcalar: medyaParcalar, hata: medyaHata } = medyaParcalari(body.medya);
       if (medyaHata) return json({ hata: medyaHata }, 400);
+
+      const sinirMesaji = await aiSinirKontrol(request, env);
+      if (sinirMesaji) return json({ hata: sinirMesaji }, 429);
 
       // Model adını Cloudflare'de GEMINI_MODEL değişkeniyle de değiştirebilirsin (kod değiştirmeden).
       const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";

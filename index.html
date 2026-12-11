@@ -1525,6 +1525,7 @@ async function yapayZekaCagir(kullaniciMetni, medya) {
     const cevap = veri && (veri.cevap || veri.response || veri.reply || veri.text);
     if (yanit.ok && cevap) return { ok: true, metin: cevap };
 
+    if (yanit.status === 429) return { ok: false, metin: (veri && veri.hata) || "Sorgu sınırına ulaştınız, lütfen daha sonra tekrar deneyin." };
     const ayrinti = "[Durum: " + yanit.status + "] " + (ham ? ham.slice(0, 300) : "boş yanıt");
     console.warn("Worker yanıtı:", yanit.status, ham);
     return { ok: false, metin: "Yapay zeka şu an yanıt veremiyor." + (HATA_AYIKLAMA ? "\n\n" + ayrinti : "") };
