@@ -243,21 +243,31 @@ export default {
       const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-      const geminiYanit = await fetch(geminiUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": env.GEMINI_API_KEY,
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SISTEM_TALIMATI }] },
-          contents: [{ role: "user", parts: [{ text: kullaniciMetni }, ...medyaParcalar] }],
-          // Düşük sıcaklık: aynı belirtiye daha tutarlı ve temkinli cevap
-          generationConfig: { temperature: 0.3, maxOutputTokens: 4096 },
-        }),
+      const govde = JSON.stringify({
+        systemInstruction: { parts: [{ text: SISTEM_TALIMATI }] },
+        contents: [{ role: "user", parts: [{ text: kullaniciMetni }, ...medyaParcalar] }],
+        // Düşük sıcaklık: aynı belirtiye daha tutarlı ve temkinli cevap
+        generationConfig: { temperature: 0.3, maxOutputTokens: 4096 },
       });
+      const metniCikar = (v) => (v.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
 
-      const veri = await geminiYanit.json().catch(() => ({}));
+      // Gemini zaman zaman yoğun (503/429) ya da boş cevap dönüyor: kullanıcıya hata göstermeden en çok 3 kez dene.
+      let geminiYanit, veri;
+      for (let deneme = 0; deneme < 3; deneme++) {
+        if (deneme) await new Promise((r) => setTimeout(r, deneme * 900));
+        try {
+          geminiYanit = await fetch(geminiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+            body: govde,
+          });
+        } catch (e) { geminiYanit = null; continue; }
+        veri = await geminiYanit.json().catch(() => ({}));
+        const gecici = [429, 500, 502, 503, 504].includes(geminiYanit.status);
+        const bos = geminiYanit.ok && !metniCikar(veri);
+        if (!gecici && !bos) break;
+      }
+      if (!geminiYanit) return json({ hata: "Gemini'ye ulaşılamadı" }, 502);
 
       if (!geminiYanit.ok) {
         const mesaj = veri.error?.message || "Gemini hatası";
