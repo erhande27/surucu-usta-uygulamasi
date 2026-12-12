@@ -85,6 +85,12 @@
   input:disabled, select:disabled { background: var(--yuzey-2); color: var(--soluk-2); }
   textarea { resize: vertical; min-height: 84px; }
   .ana-alan { border: 2px solid var(--odak-cizgi); background: var(--odak-bg); }
+  .obd-kutu { margin: 10px 0 4px; }
+  .obd-kutu .btn-ikincil[disabled] { opacity: .5; cursor: not-allowed; }
+  .obd-tablo { width: 100%; font-size: 13px; border-collapse: collapse; margin-top: 8px; }
+  .obd-tablo td { padding: 4px 0; border-bottom: 1px solid var(--cizgi, rgba(128,128,128,.25)); }
+  .obd-tablo td:last-child { text-align: right; font-weight: 600; }
+  .obd-kod { display: inline-block; padding: 3px 9px; margin: 2px 4px 2px 0; border-radius: 999px; background: var(--vurgu-acik); border: 1px solid var(--vurgu); font-weight: 600; font-size: 13px; }
   .alan-ipucu { font-size: 12.5px; color: var(--soluk); margin-top: 5px; }
 
   button {
@@ -424,6 +430,11 @@
 
         <label for="arizaKod">OBD / arıza kodu</label>
         <input id="arizaKod" type="text" placeholder="Örn: P0300, P0171, P0420" />
+        <div class="obd-kutu" id="obdKutu">
+          <button type="button" class="btn-ikincil" id="obdBtn" onclick="obdOkuBaslat()">🔌 Adaptörden kodları oku</button>
+          <div class="alan-ipucu" id="obdNot"></div>
+          <div id="obdSonuc"></div>
+        </div>
         <label class="onay-cip">
           <input type="checkbox" id="kodYok" onchange="kodYokDegistir()" /> Arıza kodu yok / okutulmadı
         </label>
@@ -708,6 +719,7 @@
 </div>
 
 <script src="ortak.js"></script>
+<script src="obd.js"></script>
 <script src="kb-elektrikli.js"></script>
 <script src="kb-sanziman.js"></script>
 <script src="kb-motosiklet.js"></script>
@@ -1557,6 +1569,7 @@ function kodlariCozumle(kodAlani, notMetni, yakit) {
   if (document.getElementById("kodYok").checked) return { satirlar: [], olasiliklar: [] };
   const birlesik = (kodAlani + " " + notMetni).toUpperCase();
   const bulunanlar = birlesik.match(/\b[PBCU][0-9][0-9A-F]{3}\b/g) || [];
+  const j1939 = j1939KodlariBul(birlesik);
   const satirlar = [];
   const olasiliklar = [];
   [...new Set(bulunanlar)].forEach(kod => {
@@ -1568,15 +1581,17 @@ function kodlariCozumle(kodAlani, notMetni, yakit) {
     } else {
       const h = kod[0];
       let genel = "Genel kod; arıza cihazındaki tam açıklama ve canlı verilerle değerlendirilmeli.";
+      const sistemNotu = obdGenelYorum(kod);
       if (h === "P") genel = yakitaGoreMetin("Motor/şanzıman/yakıt/emisyon kodu; sensör, ateşleme, yakıt/LPG veya emisyon hattı.", prof).replace(", ateşleme, yakıt", prof.dizel ? ", enjektör/yakıt" : ", ateşleme, yakıt");
       if (h === "C") genel = "Şasi/fren/ABS/direksiyon/süspansiyon kodu; teker sensörü ve tesisat.";
       if (h === "B") genel = "Gövde/kabin/klima/airbag/aydınlatma kodu; gövde modülü ve soketler.";
       if (h === "U") genel = "İletişim (CAN-BUS) kodu; modüller arası hat, besleme, şase.";
-      acik = "• " + kod + ": " + genel;
+      acik = "• " + kod + ": " + (sistemNotu ? sistemNotu + "\n   Genel yönlendirme: " + genel : genel);
     }
     satirlar.push(acik);
     if (OLASILIK_TABLOSU[kod]) olasiliklar.push({ kod, liste: olasilikListesiniUyarla(OLASILIK_TABLOSU[kod], prof) });
   });
+  j1939.forEach(x => satirlar.push("• " + j1939Yorum(x.spn, x.fmi)));
   return { satirlar, olasiliklar };
 }
 
@@ -1854,6 +1869,7 @@ function aracArayuzuGuncelle() {
   cc.classList.toggle("gizli", !moto);
   if (!moto) document.getElementById("motorHacmi").value = "";
   motorHacmiUyari();
+  obdArayuzGuncelle();
 }
 function motorHacmiUyari() {
   const v = document.getElementById("motorHacmi").value;
@@ -1862,6 +1878,57 @@ function motorHacmiUyari() {
   u.style.color = v === "1000+" ? "var(--uyari, #e0a030)" : "";
 }
 document.getElementById("motorHacmi").addEventListener("change", motorHacmiUyari);
+
+/* ============================================================
+   OBD ADAPTÖR OKUMA (yalnızca okuma; kod silme yok)
+   ============================================================ */
+let obdVeri = null;
+const OBD_DESTEKLI_SINIFLAR = ["Otomobil", "Kamyonet"];
+function obdArayuzGuncelle(mesajKorun) {
+  const sinif = document.getElementById("aracSinif").value;
+  const btn = document.getElementById("obdBtn"), not = document.getElementById("obdNot");
+  if (!btn) return;
+  let ok = true, mesaj = "";
+  if (!obdDesteklenir()) {
+    ok = false; mesaj = "Bu tarayıcı Bluetooth ile okumayı desteklemiyor (Android'de Chrome gerekir; iPhone/Safari desteklemez). Kodu elle yazabilirsiniz: P/B/C/U kodları ve kamyon için “SPN 3226 FMI 4” biçimi yorumlanır.";
+  } else if (sinif && !OBD_DESTEKLI_SINIFLAR.includes(sinif)) {
+    ok = false;
+    mesaj = sinif === "Motosiklet" ? "Motosikletlerde standart OBD soketi yoktur, doğrudan okuma yapılamaz. Göstergedeki veya tanı cihazındaki kodu elle yazın, yorumlarız."
+      : "Ağır vasıtada (J1939) doğrudan okuma bu sürümde yok. Kodu elle yazın (örn. “SPN 3226 FMI 4” veya P-kodu), yorumlarız.";
+  } else {
+    mesaj = "Kontağı açın, Bluetooth LE (ELM327 tipi) adaptörü OBD soketine takın. Yalnızca okur; arıza kodlarını silmez.";
+  }
+  btn.disabled = !ok;
+  if (!mesajKorun) not.textContent = mesaj;
+}
+
+async function obdOkuBaslat() {
+  const btn = document.getElementById("obdBtn"), not = document.getElementById("obdNot"), kutu = document.getElementById("obdSonuc");
+  btn.disabled = true; kutu.innerHTML = "";
+  try {
+    const s = await obdOku(m => { not.textContent = m; });
+    obdVeri = s;
+    const tum = [...new Set([...s.kodlar, ...s.bekleyen, ...s.kalici])];
+    const grup = (ad, liste) => liste.length ? `<div><b>${ad}:</b> ${liste.map(k => `<span class="obd-kod">${kacis(k)}</span>`).join("")}</div>` : "";
+    let h = grup("Kayıtlı kodlar", s.kodlar) + grup("Bekleyen kodlar", s.bekleyen) + grup("Kalıcı kodlar", s.kalici);
+    if (!tum.length) h += `<div class="not-kutu">Adaptör kayıtlı arıza kodu bildirmedi. Bu, her sorunun olmadığı anlamına gelmez: markaya özel modüller (ABS, airbag, şanzıman) bu okumada görünmez.</div>`;
+    if (s.canli.length) h += `<table class="obd-tablo">` + s.canli.map(x => `<tr><td>${kacis(x.ad)}</td><td>${kacis(String(x.deger))} ${kacis(x.birim)}</td></tr>`).join("") + `</table>`;
+    if (s.vin) h += `<div class="alan-ipucu">VIN: ${kacis(s.vin)} (yalnızca bu ekranda gösterilir, yapay zekaya gönderilmez)</div>`;
+    kutu.innerHTML = h;
+    if (tum.length) {
+      document.getElementById("kodYok").checked = false;
+      kodYokDegistir();
+      document.getElementById("arizaKod").value = tum.join(", ");
+    }
+    not.textContent = "Okuma tamamlandı." + (tum.length ? " Kodlar yukarıdaki kutuya yazıldı; şikâyetinizi de yazıp ön değerlendirme yapın." : "");
+  } catch (e) {
+    obdVeri = null;
+    const iptal = e && (e.name === "NotFoundError" || /cancel/i.test(e.message || ""));
+    not.textContent = iptal ? "Adaptör seçilmedi." : ("Okuma başarısız: " + (e && e.message ? e.message : "bilinmeyen hata"));
+  } finally {
+    obdArayuzGuncelle(true);
+  }
+}
 document.getElementById("yakitTipi").addEventListener("change", aracArayuzuGuncelle);
 document.getElementById("aracSinif").addEventListener("change", aracArayuzuGuncelle);
 aracArayuzuGuncelle();
@@ -2066,6 +2133,7 @@ async function degerlendir() {
   if (kosul) satirlar.push(`Ne zaman oluyor: ${kosul}`);
   if (sure) satirlar.push(`Ne zamandan beri: ${sure}`);
   if (arizaSekmesi) satirlar.push(`Arıza kodları: ${kodListesi.length ? kodSatirlari.map(s => s.replace(/^• /, "").replace(/\n.*/s, "").slice(0, 220)).join(" ; ") : (kodAlani || "yok / okutulmadı")}`);
+  if (arizaSekmesi && obdVeri) { const t = obdSonucMetni(obdVeri); if (t) satirlar.push("OBD ADAPTÖR OKUMASI (araçtan okundu):\n" + t); }
   if (seciliLambalar.length) satirlar.push(`Yanan gösterge lambaları: ${seciliLambalar.map(lambaAdi).join(", ")}`);
   const ipucu = [];
   if (evSonuc) { const t = evAnalizMetni(evSonuc); if (t) ipucu.push(t); }
@@ -2106,6 +2174,7 @@ function yeniSorgulama() {
   document.getElementById("yakitTipi").value = "";
   document.getElementById("sanzimanTipi").value = "";
   document.getElementById("motorHacmi").value = "";
+  obdVeri = null; document.getElementById("obdSonuc").innerHTML = "";
   document.getElementById("arizaKosul").value = "";
   document.getElementById("arizaSure").value = "";
   document.getElementById("kaportaHassasiyet").value = "";
