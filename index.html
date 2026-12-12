@@ -1884,6 +1884,7 @@ document.getElementById("motorHacmi").addEventListener("change", motorHacmiUyari
    ============================================================ */
 let obdVeri = null;
 const OBD_DESTEKLI_SINIFLAR = ["Otomobil", "Kamyonet"];
+const OBD_AGIR_SINIFLAR = ["Kamyon", "Tır / Çekici", "Otobüs"];
 function obdArayuzGuncelle(mesajKorun) {
   const sinif = document.getElementById("aracSinif").value;
   const btn = document.getElementById("obdBtn"), not = document.getElementById("obdNot");
@@ -1891,10 +1892,12 @@ function obdArayuzGuncelle(mesajKorun) {
   let ok = true, mesaj = "";
   if (!obdDesteklenir()) {
     ok = false; mesaj = "Bu tarayıcı Bluetooth ile okumayı desteklemiyor (Android'de Chrome gerekir; iPhone/Safari desteklemez). Kodu elle yazabilirsiniz: P/B/C/U kodları ve kamyon için “SPN 3226 FMI 4” biçimi yorumlanır.";
+  } else if (OBD_AGIR_SINIFLAR.includes(sinif)) {
+    mesaj = "Ağır vasıta (J1939): J1939 ve 24 V destekleyen adaptör ile 9 pinli tanı kablosu gerekir; ucuz ELM327 klonları çalışmayabilir. Yalnızca aktif arızaları (DM1) okur, silmez. Okunamazsa kodu elle yazın (örn. “SPN 3226 FMI 4”).";
   } else if (sinif && !OBD_DESTEKLI_SINIFLAR.includes(sinif)) {
     ok = false;
     mesaj = sinif === "Motosiklet" ? "Motosikletlerde standart OBD soketi yoktur, doğrudan okuma yapılamaz. Göstergedeki veya tanı cihazındaki kodu elle yazın, yorumlarız."
-      : "Ağır vasıtada (J1939) doğrudan okuma bu sürümde yok. Kodu elle yazın (örn. “SPN 3226 FMI 4” veya P-kodu), yorumlarız.";
+      : "Bu araç türünde doğrudan okuma yok. Kodu elle yazın, yorumlarız.";
   } else {
     mesaj = "Kontağı açın, Bluetooth LE (ELM327 tipi) adaptörü OBD soketine takın. Yalnızca okur; arıza kodlarını silmez.";
   }
@@ -1906,12 +1909,14 @@ async function obdOkuBaslat() {
   const btn = document.getElementById("obdBtn"), not = document.getElementById("obdNot"), kutu = document.getElementById("obdSonuc");
   btn.disabled = true; kutu.innerHTML = "";
   try {
-    const s = await obdOku(m => { not.textContent = m; });
+    const agir = OBD_AGIR_SINIFLAR.includes(document.getElementById("aracSinif").value);
+    const s = agir ? await obdOkuAgir(m => { not.textContent = m; }) : await obdOku(m => { not.textContent = m; });
     obdVeri = s;
-    const tum = [...new Set([...s.kodlar, ...s.bekleyen, ...s.kalici])];
+    const j = (s.j1939 || []).map(x => "SPN " + x.spn + " FMI " + x.fmi);
+    const tum = [...new Set([...s.kodlar, ...s.bekleyen, ...s.kalici, ...j])];
     const grup = (ad, liste) => liste.length ? `<div><b>${ad}:</b> ${liste.map(k => `<span class="obd-kod">${kacis(k)}</span>`).join("")}</div>` : "";
-    let h = grup("Kayıtlı kodlar", s.kodlar) + grup("Bekleyen kodlar", s.bekleyen) + grup("Kalıcı kodlar", s.kalici);
-    if (!tum.length) h += `<div class="not-kutu">Adaptör kayıtlı arıza kodu bildirmedi. Bu, her sorunun olmadığı anlamına gelmez: markaya özel modüller (ABS, airbag, şanzıman) bu okumada görünmez.</div>`;
+    let h = grup("Aktif arızalar (J1939)", j) + (s.lamba ? `<div class="alan-ipucu">Araç lambaları: ${s.lamba.kirmizi ? "🔴 kırmızı STOP " : ""}${s.lamba.sari ? "🟡 sarı uyarı " : ""}${s.lamba.mil ? "MIL " : ""}${s.lamba.koruma ? "koruma " : ""}${!(s.lamba.kirmizi || s.lamba.sari || s.lamba.mil || s.lamba.koruma) ? "yanan lamba yok" : ""}</div>` : "") + grup("Kayıtlı kodlar", s.kodlar) + grup("Bekleyen kodlar", s.bekleyen) + grup("Kalıcı kodlar", s.kalici);
+    if (!tum.length) h += `<div class="not-kutu">${s.protokol === "J1939" ? "Araç aktif arıza bildirmedi (yalnızca motor/ana ECU’nun yayınladığı DM1 dinlendi; fren EBS, şanzıman vb. ayrı modüller görünmeyebilir)." : "Adaptör kayıtlı arıza kodu bildirmedi."} Bu, her sorunun olmadığı anlamına gelmez: markaya özel modüller (ABS, airbag, şanzıman) bu okumada görünmez.</div>`;
     if (s.canli.length) h += `<table class="obd-tablo">` + s.canli.map(x => `<tr><td>${kacis(x.ad)}</td><td>${kacis(String(x.deger))} ${kacis(x.birim)}</td></tr>`).join("") + `</table>`;
     if (s.vin) h += `<div class="alan-ipucu">VIN: ${kacis(s.vin)} (yalnızca bu ekranda gösterilir, yapay zekaya gönderilmez)</div>`;
     kutu.innerHTML = h;
@@ -2020,6 +2025,7 @@ async function degerlendir() {
     if (s.a === "stop") ekler.push({ seviye: "stop", mesaj: s.baslik.toLocaleUpperCase("tr") + "! " + s.y[0] + "." });
     else if (s.a === "dikkat") ekler.push({ seviye: "dikkat" });
   });
+  if (arizaSekmesi && obdVeri && obdVeri.lamba && obdVeri.lamba.kirmizi) ekler.push({ seviye: "stop", mesaj: "ARAÇ KIRMIZI STOP LAMBASI VERİYOR (araçtan okundu)! Aracı güvenli yerde durdurun, motoru kapatın ve servise başvurun." });
   const { seviye, mesaj } = aciliyetHesapla(seciliLambalar, kodListesi, notMetni, kosul, ekler);
 
   /* ---- Aciliyet bandı ---- */
