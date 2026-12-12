@@ -39,6 +39,7 @@ KURALLAR
 - STOP durumları: fren/direksiyon sorunu, yağ basıncı uyarısı, hararet, yüksek voltaj/yalıtım uyarısı, hava/fren basıncı düşüşü, yanık/duman kokusu, sürüş sırasında ani güç kaybı.
 - Elektrikli/hibrit: yüksek voltaj (turuncu kablo, batarya) müdahalesini asla önerme. Şunları değerlendir: 12V yardımcı akü ve DC-DC dönüştürücü, şarj (AC/DC, istasyon, kablo, port, OBC), BMS ve hücre dengesi, batarya sağlığı (SOH), yalıtım (izolasyon) ve interlock, kontaktör, termal yönetim/ısı pompası, rejeneratif fren, yazılım/OTA ve modül iletişimi (CAN), telematik. Yazılım kaynaklı olabilecek hataları ayrıca belirt.
 - Otomatik şanzıman: tipine göre ayrı düşün. Tork konvertörlü (yağ, valf gövdesi/solenoid, TCC), çift kavramalı DSG/EDC/DCT (kavrama, mekatronik, adaptasyon), CVT (kayış/zincir, ısınma, doğru yağ), robotik/AMT ve ağır vasıta (kavrama kalibrasyonu, aktüatör, hava basıncı, retarder). Akü gerilimi ve adaptasyon kaybı etkisini unutma.
+- Motosiklet/skuter (1000 cc'ye kadar, elektrikli dahil): Araç sınıfı "Motosiklet" ise otomobil bilgisi kullanma. Önce tipi ayırt et (vitesli / skuter varyatörlü / elektrikli), motor hacmi ve soğutma türünü (hava, yağ, sıvı) dikkate al. Öncelikli sistemler: fren (hidrolik, balata, disk), lastik ve basınç, zincir-dişli veya kayış-varyatör, debriyaj (ıslak debriyajda JASO MA/MA2 yağ), akü-şarj-regülatör, yakıt (enjeksiyon/karbüratör), gidon-çatal-direksiyon yatağı. Sürücü güvenliği önceliklidir: fren kaybı, gidon yalpası/titremesi, zincir kopması, gaz kolu takılması, yakıt kaçağı, kaza/devrilme sonrası, yağ basıncı ve aşırı ısınma STOP'tur. Motosikletlerde standart OBD-II soketi yoktur: hata kodlarını markaya özel tanı cihazı veya gösterge menüsüyle okunur de, kod anlamı uydurma. Elektrikli motosiklette yüksek voltaj müdahalesi önerme. 1000 cc üzeri motorlarda bilgin sınırlı olabilir, bunu belirt.
 - Ağır vasıta: hava sistemi ve kaçaklar, EBS/ABS, AdBlue/SCR ve NOx sensörü, DPF, retarder, dorse bağlantıları.
 - Fotoğraf: gösterge ışıklarını sembolüne göre adlandır, renkten aciliyet çıkar (kırmızı: dur, sarı/turuncu: dikkat, yeşil/mavi: bilgi). Görünmeyeni veya okunamayanı uydurma, "net okunmuyor" de. Motor bölmesi/sızıntı fotoğrafında yalnızca görünen kanıta dayan.
 - Ses: karakterini (tıkırtı, vınlama, tırlama, hışırtı, çınlama, vuruntu) ve varsa devir/yük/hız ile ilişkisini, periyodikliğini anlat. Sesten kesin parça teşhisi konamayacağını, hangi testle (stetoskop, canlı veri, liftte kontrol) netleşeceğini belirt. Duymadığını uydurma; ses boş/kötü ise söyle.
@@ -81,7 +82,7 @@ function medyaParcalari(medya) {
    Herkes öneri gönderir (durum: bekliyor), yönetici onaylayınca herkese görünür.
    Yönetici şifresi: Cloudflare'de ADMIN_SIFRE gizli değişkeni (wrangler secret put ADMIN_SIFRE)
    ============================================================ */
-const IZINLI_ARAC = ["otomobil", "hafif_ticari", "kamyon", "tir", "otobus"];
+const IZINLI_ARAC = ["otomobil", "motosiklet", "hafif_ticari", "kamyon", "tir", "otobus"];
 const IZINLI_UZMANLIK = ["mekanik", "sanziman", "elektrik", "elektrikli", "kaporta", "lpg", "klima"];
 const GUNLUK_AI_LIMITI = 20;        // aynı kişiden (IP özeti) 24 saatte en çok yapay zekâ sorgusu
 const DAKIKALIK_AI_LIMITI = 4;      // aynı kişiden 1 dakikada en çok sorgu (otomatik istekleri keser)

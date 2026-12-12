@@ -11,6 +11,7 @@ let sunucuUstalar = [];   // yönetici onaylı, herkese açık kayıtlar
 
 const ARAC_TURLERI = [
   { id: "otomobil",     ad: "Otomobil" },
+  { id: "motosiklet",   ad: "Motosiklet / Skuter" },
   { id: "hafif_ticari", ad: "Hafif ticari / Kamyonet" },
   { id: "kamyon",       ad: "Kamyon" },
   { id: "tir",          ad: "Tır / Çekici / Dorse" },
@@ -96,6 +97,7 @@ function telefonDuzenle(ham) {
 /* ---------- Araç bağlamı ---------- */
 function aracKategorisi(sinif) {
   switch (sinif) {
+    case "Motosiklet": return "motosiklet";
     case "Kamyonet": return "hafif_ticari";
     case "Kamyon": return "kamyon";
     case "Tır / Çekici": return "tir";
@@ -174,6 +176,7 @@ function ustaEsle(baglam) {
     const ad = aracTuruAdi(kategori);
     let m = ad + " için kayıtlı uygun usta/servis yok. Uygun olmayan ustalar bilerek önerilmedi.";
     if (elektrikliArac) m += " Elektrikli araçta yüksek voltaj sistemine yetkisiz müdahale tehlikelidir; markanın yetkili servisine başvurun veya yetkin bir elektrikli araç servisi ekleyin.";
+    else if (kategori === "motosiklet") m += " Motosiklet servisi veya ustasını aşağıdan ekleyebilirsiniz.";
     else if (kategori === "otobus") m += " Otobüs servisi veya ustasını aşağıdan ekleyebilirsiniz.";
     else if (kategori === "tir" || kategori === "kamyon") m += " Ağır vasıta servisi veya ustasını aşağıdan ekleyebilirsiniz.";
     notlar.push(m);
