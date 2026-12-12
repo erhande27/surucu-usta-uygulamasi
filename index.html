@@ -436,8 +436,8 @@
           <label class="lamba-cip" data-g="tum"><input type="checkbox" value="hararet_su" /> Hararet / su</label>
           <label class="lamba-cip" data-g="tum"><input type="checkbox" value="abs_esp_ebs" /> ABS / ESP / EBS</label>
           <label class="lamba-cip" data-g="tum"><input type="checkbox" value="fren_balata" /> Fren / balata</label>
-          <label class="lamba-cip" data-g="tum"><input type="checkbox" value="airbag" /> Airbag</label>
-          <label class="lamba-cip" data-g="tum"><input type="checkbox" value="direksiyon_eps" /> Direksiyon / EPS</label>
+          <label class="lamba-cip" data-g="arac"><input type="checkbox" value="airbag" /> Airbag</label>
+          <label class="lamba-cip" data-g="arac"><input type="checkbox" value="direksiyon_eps" /> Direksiyon / EPS</label>
           <label class="lamba-cip" data-g="dizel"><input type="checkbox" value="dizel_dpf_kizdirma" /> Kızdırma / DPF</label>
           <label class="lamba-cip" data-g="lpg"><input type="checkbox" value="lpg_yakit" /> LPG / yakıt</label>
           <label class="lamba-cip" data-g="agir"><input type="checkbox" value="hava_fren_dorse" /> Hava / fren / dorse</label>
@@ -445,6 +445,8 @@
           <label class="lamba-cip" data-g="ev"><input type="checkbox" value="ev_sarj" /> Şarj hatası / şarj portu</label>
           <label class="lamba-cip" data-g="ev"><input type="checkbox" value="ev_guc_sinir" /> Güç sınırlı (kaplumbağa)</label>
           <label class="lamba-cip" data-g="ev"><input type="checkbox" value="ev_sogutma" /> Batarya sıcaklık / soğutma</label>
+          <label class="lamba-cip" data-g="moto"><input type="checkbox" value="moto_cekis" /> Çekiş kontrolü (TCS)</label>
+          <label class="lamba-cip" data-g="moto"><input type="checkbox" value="moto_immobilizer" /> İmmobilizer / anahtar</label>
           <label class="lamba-cip" data-g="tum"><input type="checkbox" value="lamba_yok" /> Hiçbiri yanmıyor</label>
         </div>
 
@@ -634,7 +636,7 @@
           <label for="aracSinif">Araç sınıfı</label>
           <select id="aracSinif">
             <option value="">Seçiniz</option>
-            <option>Otomobil</option><option>Kamyonet</option><option>Kamyon</option>
+            <option>Otomobil</option><option>Motosiklet</option><option>Kamyonet</option><option>Kamyon</option>
             <option>Tır / Çekici</option><option>Otobüs</option><option>Dorse</option>
           </select>
         </div>
@@ -687,7 +689,16 @@
           <input id="ortamSicaklik" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn: 12 veya -5" />
           <div class="alan-ipucu">Eksi değer için <b>-</b> yoksa <b>0-5</b> yaz, otomatik düzeltilir.</div>
         </div>
-        <div></div>
+        <div id="ccAlan" class="gizli">
+          <label for="motorHacmi">Motor hacmi (cc)</label>
+          <select id="motorHacmi">
+            <option value="">Bilmiyorum</option>
+            <option>50 cc ve altı</option><option>51–125 cc</option><option>126–250 cc</option>
+            <option>251–400 cc</option><option>401–650 cc</option><option>651–800 cc</option>
+            <option>801–1000 cc</option><option value="1000+">1000 cc üzeri</option>
+          </select>
+          <div class="alan-ipucu" id="ccUyari">Kapsam: 1000 cc'ye kadar.</div>
+        </div>
       </div>
     
     <div id="aracSayfaMesaj" class="form-mesaj" role="status"></div>
@@ -699,6 +710,7 @@
 <script src="ortak.js"></script>
 <script src="kb-elektrikli.js"></script>
 <script src="kb-sanziman.js"></script>
+<script src="kb-motosiklet.js"></script>
 <script src="usta.js"></script>
 <script src="medya.js"></script>
 <script>
@@ -730,15 +742,43 @@ const ARAC_LISTESI = [
   "MAN TGA","MAN TGS","MAN TGX","Scania R Serisi","Volvo FH","DAF XF",
   "BMC","Otokar","Karsan","Isuzu Canter","Tofaş Şahin","Tofaş Doğan","Lada Vega",
   /* Elektrikli */
-  "Tesla Model 3","Tesla Model Y","Togg T10X","Renault Zoe","Nissan Leaf","Volkswagen ID.3","Volkswagen ID.4","BMW i4","BMW iX3","Mercedes EQA","Mercedes EQB","Fiat 500e","MG MG4","BYD Atto 3","Hyundai Kona Electric","Kia Niro EV","Peugeot e-208","Opel Corsa-e"
+  "Tesla Model 3","Tesla Model Y","Togg T10X","Renault Zoe","Nissan Leaf","Volkswagen ID.3","Volkswagen ID.4","BMW i4","BMW iX3","Mercedes EQA","Mercedes EQB","Fiat 500e","MG MG4","BYD Atto 3","Hyundai Kona Electric","Kia Niro EV","Peugeot e-208","Opel Corsa-e",
+  /* Motosiklet / skuter (1000 cc'ye kadar) */
+  "Honda PCX 125","Honda PCX 160","Honda Forza 250","Honda Forza 350","Honda SH 125","Honda SH 150","Honda SH 350","Honda ADV 160","Honda ADV 350","Honda X-ADV 750","Honda CB125F","Honda CB125R","Honda CB300R","Honda CB500F","Honda CB650R","Honda CBR500R","Honda CBR650R","Honda CBR1000RR","Honda NC750X","Honda XL750 Transalp","Honda CRF300L","Honda CB750 Hornet","Honda Rebel 500",
+  "Yamaha NMAX 125","Yamaha NMAX 155","Yamaha XMAX 250","Yamaha XMAX 300","Yamaha TMAX 530","Yamaha Aerox 155","Yamaha YBR 125","Yamaha MT-03","Yamaha MT-07","Yamaha MT-09","Yamaha MT-125","Yamaha R125","Yamaha R3","Yamaha R6","Yamaha R7","Yamaha R1","Yamaha Tracer 7","Yamaha Tracer 9","Yamaha Tenere 700","Yamaha XSR700","Yamaha XSR900",
+  "Kawasaki Ninja 125","Kawasaki Ninja 250","Kawasaki Ninja 400","Kawasaki Ninja 650","Kawasaki Ninja ZX-6R","Kawasaki Ninja ZX-10R","Kawasaki Z125","Kawasaki Z400","Kawasaki Z650","Kawasaki Z900","Kawasaki Z900RS","Kawasaki Versys 650","Kawasaki Versys-X 300","Kawasaki Vulcan S","Kawasaki W800",
+  "Suzuki GSX-R125","Suzuki GSX-S125","Suzuki GSX-R600","Suzuki GSX-R750","Suzuki GSX-R1000","Suzuki GSX-S750","Suzuki GSX-S950","Suzuki GSX-S1000","Suzuki SV650","Suzuki V-Strom 250","Suzuki V-Strom 650","Suzuki Burgman 125","Suzuki Burgman 200","Suzuki Burgman 400","Suzuki Katana",
+  "KTM Duke 125","KTM Duke 200","KTM Duke 250","KTM Duke 390","KTM Duke 790","KTM Duke 890","KTM RC 125","KTM RC 390","KTM 390 Adventure","KTM 790 Adventure","KTM 890 Adventure","KTM 690 SMC R","KTM 690 Enduro R",
+  "BMW G 310 R","BMW G 310 GS","BMW F 750 GS","BMW F 850 GS","BMW F 900 R","BMW F 900 XR","BMW S 1000 RR","BMW S 1000 R","BMW S 1000 XR","BMW C 400 X","BMW C 400 GT","BMW CE 04",
+  "Ducati Monster","Ducati Monster 821","Ducati Scrambler 800","Ducati Panigale V2","Ducati Streetfighter V2","Ducati Multistrada V2","Ducati Hypermotard 950","Ducati SuperSport 950","Ducati DesertX",
+  "Triumph Speed 400","Triumph Scrambler 400 X","Triumph Trident 660","Triumph Street Triple 765","Triumph Daytona 660","Triumph Tiger Sport 660","Triumph Tiger 900","Triumph Speed Twin 900","Triumph Street Twin 900","Triumph Bonneville T100","Triumph Scrambler 900",
+  "Royal Enfield Classic 350","Royal Enfield Bullet 350","Royal Enfield Hunter 350","Royal Enfield Meteor 350","Royal Enfield Himalayan 411","Royal Enfield Himalayan 450","Royal Enfield Interceptor 650","Royal Enfield Continental GT 650","Royal Enfield Super Meteor 650","Royal Enfield Shotgun 650","Royal Enfield Guerrilla 450",
+  "Moto Guzzi V7","Moto Guzzi V85 TT","Moto Guzzi V9 Bobber",
+  "Vespa Primavera 125","Vespa Primavera 150","Vespa Sprint 125","Vespa GTS 125","Vespa GTS 300",
+  "Piaggio Liberty 125","Piaggio Medley 125","Piaggio Beverly 300","Piaggio Zip 50",
+  "Kymco Agility 125","Kymco People S 125","Kymco Like 125","Kymco Downtown 350","Kymco Xciting 400","Kymco AK 550",
+  "SYM Symphony 125","SYM Jet 14 125","SYM Cruisym 300","SYM Maxsym 400",
+  "CFMoto 250 NK","CFMoto 300 NK","CFMoto 450 SR","CFMoto 650 NK","CFMoto 650 MT","CFMoto 700 CL-X","CFMoto 800 MT",
+  "Aprilia RS 125","Aprilia RS 660","Aprilia Tuono 660","Aprilia Tuareg 660","Aprilia SR GT 200",
+  "Benelli TRK 502","Benelli TRK 502 X","Benelli Leoncino 500","Benelli 502 C","Benelli Imperiale 400",
+  "Husqvarna Svartpilen 401","Husqvarna Vitpilen 401","Husqvarna Norden 901","Husqvarna 701 Enduro",
+  "Bajaj Pulsar 150","Bajaj Pulsar NS200","Bajaj Dominar 250","Bajaj Dominar 400",
+  "TVS Apache RTR 160","TVS Apache RTR 200","TVS Apache RR 310","TVS Ntorq 125","TVS Jupiter 125",
+  "Harley-Davidson Street 500","Harley-Davidson Street 750","Harley-Davidson Nightster",
+  "Mondial","RKS","Kuba","Arora","Yuki","Volta","Voge","Zontes","Mash",
+  /* Elektrikli motosiklet / skuter */
+  "Niu NQi GT","Niu MQi GT","Super Soco CPx","Super Soco TC Max","Zero SR/S","Zero SR/F","Zero DSR"
 ];
 
 /* Marka → model sözlüğü (alfabetik, Türkçe sıralama) */
 const MARKA_MODELLERI = {};
+const COK_KELIMELI_MARKALAR = ["Royal Enfield", "Moto Guzzi", "Super Soco"];
+const MOTO_ARACLAR = ARAC_LISTESI.slice(ARAC_LISTESI.indexOf("Honda PCX 125"));
 ARAC_LISTESI.forEach(m => {
-  const bosluk = m.indexOf(" ");
-  const marka = bosluk === -1 ? m : m.slice(0, bosluk);
-  const model = bosluk === -1 ? "" : m.slice(bosluk + 1);
+  const ozel = COK_KELIMELI_MARKALAR.find(x => m === x || m.startsWith(x + " "));
+  const bosluk = ozel ? ozel.length : m.indexOf(" ");
+  const marka = ozel ? ozel : (bosluk === -1 ? m : m.slice(0, bosluk));
+  const model = ozel ? m.slice(ozel.length).trim() : (bosluk === -1 ? "" : m.slice(bosluk + 1));
   if (!MARKA_MODELLERI[marka]) MARKA_MODELLERI[marka] = [];
   if (model) MARKA_MODELLERI[marka].push(model);
 });
@@ -757,12 +797,13 @@ const SINIF_LISTELERI = {
   "Kamyon": ["Ford Cargo","MAN TGA","MAN TGS","MAN TGX","Mercedes Actros","Scania R Serisi","Volvo FH","DAF XF","Renault T","BMC","Isuzu Canter"],
   "Tır / Çekici": ["Ford Cargo","MAN TGA","MAN TGS","MAN TGX","Mercedes Actros","Scania R Serisi","Volvo FH","DAF XF","Renault T"],
   "Otobüs": ["Otokar","Karsan","BMC","Mercedes Sprinter","Ford Transit","Fiat Ducato","Volkswagen Crafter"],
-  "Dorse": []
+  "Dorse": [],
+  "Motosiklet": MOTO_ARACLAR
 };
 
 function aracUygunMu(sinif, tamAd) {
   if (!sinif) return true;
-  if (sinif === "Otomobil") return !AGIR_ARACLAR.includes(tamAd);
+  if (sinif === "Otomobil") return !AGIR_ARACLAR.includes(tamAd) && !MOTO_ARACLAR.includes(tamAd);
   return (SINIF_LISTELERI[sinif] || []).includes(tamAd);
 }
 
@@ -866,7 +907,8 @@ const YAG_BILGI = {
   "kamyon":          { yag: "15W-40 (API CI-4 / ACEA E7)", hacim: "20–30 L" },
   "tir":             { yag: "10W-40 veya 15W-40 (ACEA E7/E9)", hacim: "30–40 L" },
   "otobus":          { yag: "10W-40 (ACEA E7/E9)", hacim: "25–35 L" },
-  "dorse":           { yag: "—", hacim: "Dorse kendi yağ kullanmaz" }
+  "dorse":           { yag: "—", hacim: "Dorse kendi yağ kullanmaz" },
+  "motosiklet":      { yag: "Vitesli motorda genelde 10W-40 JASO MA2 (ıslak debriyaj); skuterde genelde JASO MB (kılavuz esastır)", hacim: "Yaklaşık 0,8–4 L (modele göre değişir)" }
 };
 
 const ANTIFRIZ_BILGI = {
@@ -874,19 +916,20 @@ const ANTIFRIZ_BILGI = {
   "kamyon":   "G05 veya G11 (ağır vasıta). Oran: %50 + %50.",
   "tir":      "G05 / G11 (ağır vasıta). Oran: %50 + %50.",
   "otobus":   "G05 / G11. Oran: %50 + %50.",
-  "dorse":    "Dorse genelde kendi soğutma sistemi kullanmaz."
+  "dorse":    "Dorse genelde kendi soğutma sistemi kullanmaz.",
+  "motosiklet": "Yalnızca sıvı soğutmalı modellerde: motosiklet uyumlu soğutma sıvısı, genelde %50 karışım. Hava/yağ soğutmalı modellerde soğutma sıvısı yoktur."
 };
 
 function yagAntifrizGuncelle() {
   const sinif = document.getElementById("aracSinif").value || "Otomobil";
   const yakit = document.getElementById("yakitTipi").value || "";
-  const SINIF_ANAHTAR = { "Kamyonet": "kamyonet", "Kamyon": "kamyon", "Tır / Çekici": "tir", "Otobüs": "otobus", "Dorse": "dorse" };
+  const SINIF_ANAHTAR = { "Kamyonet": "kamyonet", "Kamyon": "kamyon", "Tır / Çekici": "tir", "Otobüs": "otobus", "Dorse": "dorse", "Motosiklet": "motosiklet" };
   let bilgiKey = SINIF_ANAHTAR[sinif] || (yakit.includes("Dizel") ? "otomobil_dizel" : "otomobil_benzin");
 
   const yag = YAG_BILGI[bilgiKey] || YAG_BILGI["otomobil_benzin"];
   document.getElementById("yagBilgi").innerHTML = `<div><b>Tip:</b> <span class="deger">${yag.yag}</span></div><div><b>Kapasite:</b> <span class="deger">${yag.hacim}</span></div><div class="uyari">🔎 Kesin değer için ruhsat/motor kodu kontrol edilmeli.</div>`;
 
-  const antKey = ["kamyon","tir","otobus"].includes(bilgiKey) ? bilgiKey : "standart";
+  const antKey = ["kamyon","tir","otobus","motosiklet"].includes(bilgiKey) ? bilgiKey : "standart";
   document.getElementById("antifrizBilgi").innerHTML = `<div>${ANTIFRIZ_BILGI[antKey]}</div><div class="uyari">🌡️ Donma noktası: yaklaşık -37°C (%50 karışım).</div>`;
 }
 
@@ -1444,8 +1487,9 @@ function anahtarVarMi(metin, anahtar) {
 /* ============================================================
    KRONİK ARIZA EŞLEŞTİRME
    ============================================================ */
-function kronikArizaBul(modelKucuk, yakitKucuk) {
+function kronikArizaBul(modelKucuk, yakitKucuk, sinif) {
   const sonuc = [];
+  if (sinif === "Motosiklet") return sonuc;   // otomobil/ağır vasıta kronik listesi motosiklet için geçerli değil
   KRONIK_ARIZALAR.forEach(k => {
     const markaEsles = k.anahtar.some(a => anahtarVarMi(modelKucuk, a));
     const motorEsles = !k.motor || k.motor.some(m => (yakitKucuk + " " + modelKucuk).includes(m));
@@ -1567,7 +1611,7 @@ function aciliyetHesapla(seciliLambalar, kodlar, notMetni, kosul, ekler) {
   }
   if (seviye === "devam") {
     const uyari = liste.find(e => e.seviye === "dikkat");
-    const lambaUyari = ["motor_ariza", "abs_esp_ebs", "airbag", "aku_sarj", "dizel_dpf_kizdirma", "lpg_yakit", "ev_guc_sinir", "ev_sarj", "ev_sogutma"].some(l => seciliLambalar.includes(l));
+    const lambaUyari = ["motor_ariza", "moto_cekis", "moto_immobilizer", "abs_esp_ebs", "airbag", "aku_sarj", "dizel_dpf_kizdirma", "lpg_yakit", "ev_guc_sinir", "ev_sarj", "ev_sogutma"].some(l => seciliLambalar.includes(l));
     if (lambaUyari || kodlar.length > 0 || uyari || kritik.dikkat) {
       seviye = "dikkat";
       mesaj = "DİKKAT: Aracı kısa mesafede kullanabilirsiniz, ancak en kısa sürede ustaya gösterin. Belirti artarsa durdurun.";
@@ -1581,6 +1625,12 @@ function aciliyetHesapla(seciliLambalar, kodlar, notMetni, kosul, ekler) {
    ============================================================ */
 function markaVeSinifNotuUret(modelKucuk, sinif, yakit, yil, sicaklik) {
   const notlar = [];
+  if (sinif === "Motosiklet") {
+    notlar.push("Sınıf / Motosiklet: Fren, lastik, zincir-dişli (veya skuter kayış/varyatör), akü-şarj ve yağ-soğutma bakımı öncelikli. Standart OBD-II soketi yoktur; hata kodları markaya özel cihazla okunur.");
+    if (yil && yil <= 2012) notlar.push("Yaş (" + yil + "): Hortum/kelepçe, fren hidroliği, lastik yaşı (DOT), akü ve kablo soketlerinde yaşlanma.");
+    if (typeof sicaklik === "number" && !isNaN(sicaklik) && sicaklik <= 5) notlar.push("Sıcaklık (" + sicaklik + "°C): Soğukta lastik tutuşu ve akü performansı düşer; ısınmadan zorlamayın.");
+    return notlar;
+  }
   if (icerir(sinif.toLowerCase(), ["kamyon","tır","çekici","otobüs","dorse","kamyonet"])) notlar.push("Sınıf / Ağır Vasıta (" + sinif + "): Hava basıncı ve kaçak, EBS/ABS/fren/körük, çekici-dorse hatları, şanzıman/retarder öncelikli.");
   const p = yakitProfili(yakit);
   if (icerir(modelKucuk, ["opel","corsa","astra"])) notlar.push(p.dizel ? "Marka (Opel): EGR/DPF, enjektör, klima, ön alt takım." : "Marka (Opel): Ateşleme bobini/buji, boğaz/EGR, klima, ön alt takım.");
@@ -1628,7 +1678,10 @@ function belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar, 
     { k: ["ugultu", "vinlama", "rulman", "lastik", "balans", "rot"],
       n: () => "• Rulman/Lastik/Balans: Hıza bağlı uğultu → rulman, lastik diş kademesi veya balans.",
       y: () => "Lastik basınç/diş aşınması, rulman ve rot-balans kontrol." },
-    { k: ["tik", "tak", "tikirti", "takirti", "lok", "on takim", "alt takim", "direksiyon", "amortisor", "rotil", "salincak", "z rot", "bosluk", "gicirti"], kosul: ["Kasis"],
+    { moto: true, k: ["tik", "tak", "tikirti", "takirti", "gicirti", "catal", "amortisor", "gidon", "bosluk", "zincir", "dis*", "lastik", "titre*"],
+      n: () => "• Çatal / Gidon / Zincir-Dişli: Gidon veya çatalda boşluk (direksiyon yatağı), amortisör/keçe, zincir-dişli aşınması, tekerlek yatağı veya lastik/balans.",
+      y: () => "Ön tekeri kaldırıp gidon ve yatak boşluğunu, çatal keçelerini, zincir gerginliğini ve tekerlek yataklarını kontrol ettir." },
+    { arac: true, k: ["tik", "tak", "tikirti", "takirti", "lok", "on takim", "alt takim", "direksiyon", "amortisor", "rotil", "salincak", "z rot", "bosluk", "gicirti"], kosul: ["Kasis"],
       n: () => "• Alt Takım/Direksiyon: Kasis/tak/tık → Z rot, rotil, salıncak burcu, amortisör/takoz veya direksiyon boşluğu.",
       y: () => "Liftte burç, rotil, Z rot, amortisör ve direksiyon boşluğu kontrol." },
     { k: ["motor", "rolanti", "tekle", "cekis", "gaz", "devir", "stop", "duman", "egzoz", "lpg", "benzin", "dizel", "enjektor", "turbo"], kosul: ["Rölantide", "Yükte", "Çalışmıyorken"],
@@ -1645,7 +1698,7 @@ function belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar, 
         if (prof.lpg) return "Benzin-LPG ve rölanti-yük farkını not al; OBD tarama + yakıt/ateşleme/kaçak kontrol.";
         return "Rölanti-yük farkını not al; OBD tarama + yakıt/ateşleme/kaçak kontrol.";
       } },
-    { k: ["klima", "sogut", "kalorifer", "isit", "kompresor", "ufle", "fan*"],
+    { arac: true, k: ["klima", "sogut", "kalorifer", "isit", "kompresor", "ufle", "fan*"],
       n: () => "• Klima/Kalorifer: Soğutmama → gaz kaçağı/eksik, kompresör, fan/polen; ısıtmama → petek, termostat, su devri.",
       y: () => "Kompresör devreye giriyor mu, üfleme nasıl? Gaz/kaçak veya petek/termostat kontrol." },
     { k: ["aku*", "sarj", "mars", "elektrik", "lamba", "ariza isigi", "ikaz", "sigorta", "sensor", "far", "cam"],
@@ -1654,7 +1707,7 @@ function belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar, 
     { k: ["yag*", "su", "suyu", "antifriz", "kacak", "damla", "sizinti", "hararet", "radyator", "hortum"],
       n: () => "• Sıvı Kaçağı/Hararet: Hortum, kelepçe, radyatör, conta, keçe veya pompa sızdırması; hararet → soğutma devri.",
       y: () => "Soğuk motorda yağ ve su seviyesi + kaçak izi kontrol; hararet yükselirse durdur." },
-    { k: ["kamyon", "kamyonet", "tir", "cekici", "otobus", "dorse", "hava basinc", "kompresor", "ebs", "abs", "sanziman", "retarder", "dingil", "koruk"], agir: true,
+    { arac: true, k: ["kamyon", "kamyonet", "tir", "cekici", "otobus", "dorse", "hava basinc", "kompresor", "ebs", "abs", "sanziman", "retarder", "dingil", "koruk"], agir: true,
       n: () => "• Ağır Vasıta/Dorse: Hava kaçağı/basınç düşüşü, körük/valf/hat, EBS/ABS/fren/dorse veya şanzıman/retarder.",
       y: () => "Hava basıncı, kaçak sesi, dorse/şanzıman uyarısı kontrol; fren/hava riskinde aracı güvene al." },
     { k: ["kaporta", "gocuk", "surtme", "boya", "camurluk", "kapi", "tampon", "panel", "hasar"],
@@ -1663,7 +1716,10 @@ function belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar, 
   ];
 
   const adaylar = [];
+  const motoSinif = sinif === "Motosiklet";
   kurallar.forEach(r => {
+    if (motoSinif && r.arac) return;
+    if (!motoSinif && r.moto) return;
     let skor = anahtarSkoru(metin, r.k).skor;
     if (r.kosul && r.kosul.some(x => kosul.includes(x))) skor += 1;
     if (r.agir && agirSinif) skor += 1;
@@ -1750,26 +1806,62 @@ function kotayiIsaretle() {
 /* ============================================================
    ARAYÜZ: yakıt / sınıfa göre gösterge lambaları ve şanzıman alanı
    ============================================================ */
+/* Motosiklette yakıt ve vites seçenekleri farklıdır: sınıfa göre listeyi yeniden kurar */
+const YAKIT_HTML_ARAC = document.getElementById("yakitTipi").innerHTML;
+const SANZIMAN_HTML_ARAC = document.getElementById("sanzimanTipi").innerHTML;
+const YAKIT_HTML_MOTO = '<option value="">Seçiniz</option><option>Benzin</option><option>Elektrikli</option>';
+const SANZIMAN_HTML_MOTO = '<option value="">Seçiniz</option>' +
+  '<option value="moto_vites">Manuel dişli (debriyaj kollu)</option>' +
+  '<option value="moto_cvt">Skuter / CVT (otomatik, varyatörlü)</option>' +
+  '<option value="moto_yari">Yarı otomatik (debriyajsız, ayakla vites)</option>' +
+  '<option value="moto_dct">Çift kavramalı (DCT)</option>';
+function secenekleriSinifaGore(moto) {
+  const y = document.getElementById("yakitTipi"), sz = document.getElementById("sanzimanTipi");
+  const mod = moto ? "moto" : "arac";
+  if (y.dataset.mod === mod) return;
+  const yOnce = y.value, sOnce = sz.value;
+  y.innerHTML = moto ? YAKIT_HTML_MOTO : YAKIT_HTML_ARAC;
+  sz.innerHTML = moto ? SANZIMAN_HTML_MOTO : SANZIMAN_HTML_ARAC;
+  y.dataset.mod = mod;
+  y.value = Array.from(y.options).some(o => o.value === yOnce) ? yOnce : "";
+  sz.value = Array.from(sz.options).some(o => o.value === sOnce) ? sOnce : "";
+  document.querySelector('label[for="sanzimanTipi"]').textContent = moto ? "Vites tipi" : "Şanzıman";
+}
 function aracArayuzuGuncelle() {
-  const yakit = document.getElementById("yakitTipi").value;
   const sinif = document.getElementById("aracSinif").value;
+  const moto = sinif === "Motosiklet";
+  secenekleriSinifaGore(moto);
+  const yakit = document.getElementById("yakitTipi").value;
   const ev = yakit === "Elektrikli";
   const hib = yakit === "Hibrit";
   document.querySelectorAll("#lambaListesi .lamba-cip").forEach(l => {
     const g = l.dataset.g;
     let goster = true;
     if (g === "ice") goster = !ev;
-    else if (g === "dizel") goster = !ev && (yakit === "" || yakit === "Dizel");
-    else if (g === "lpg") goster = !ev && (yakit === "" || yakit.includes("LPG"));
-    else if (g === "agir") goster = sinif === "" || ["Kamyon", "Kamyonet", "Tır / Çekici", "Otobüs", "Dorse"].includes(sinif);
+    else if (g === "dizel") goster = !moto && !ev && (yakit === "" || yakit === "Dizel");
+    else if (g === "lpg") goster = !moto && !ev && (yakit === "" || yakit.includes("LPG"));
+    else if (g === "agir") goster = !moto && (sinif === "" || ["Kamyon", "Kamyonet", "Tır / Çekici", "Otobüs", "Dorse"].includes(sinif));
     else if (g === "ev") goster = ev || hib;
+    else if (g === "arac") goster = !moto;
+    else if (g === "moto") goster = moto;
     l.classList.toggle("gizli", !goster);
     if (!goster) l.querySelector("input").checked = false;
   });
   const sAlan = document.getElementById("sanzimanAlan");
   sAlan.classList.toggle("gizli", ev);
   if (ev) document.getElementById("sanzimanTipi").value = "";
+  const cc = document.getElementById("ccAlan");
+  cc.classList.toggle("gizli", !moto);
+  if (!moto) document.getElementById("motorHacmi").value = "";
+  motorHacmiUyari();
 }
+function motorHacmiUyari() {
+  const v = document.getElementById("motorHacmi").value;
+  const u = document.getElementById("ccUyari");
+  u.textContent = v === "1000+" ? "1000 cc üzeri motorlarda bilgi tabanı sınırlıdır; sonuçlar genel ön değerlendirmedir." : "Kapsam: 1000 cc'ye kadar.";
+  u.style.color = v === "1000+" ? "var(--uyari, #e0a030)" : "";
+}
+document.getElementById("motorHacmi").addEventListener("change", motorHacmiUyari);
 document.getElementById("yakitTipi").addEventListener("change", aracArayuzuGuncelle);
 document.getElementById("aracSinif").addEventListener("change", aracArayuzuGuncelle);
 aracArayuzuGuncelle();
@@ -1845,17 +1937,20 @@ async function degerlendir() {
   const { ihtimaller, yapilacaklar } = belirtiAnaliziUret(notMetni, kosul, sinif, modelKucuk, seciliLambalar, yakit);
   const lambaSatirlari = lambaAnaliziUret(seciliLambalar, yakit);
   const markaSatirlari = markaVeSinifNotuUret(modelKucuk, sinif, yakit, yil, sicaklik);
-  const kronikler = kronikArizaBul(modelKucuk, yakitKucuk);
+  const kronikler = kronikArizaBul(modelKucuk, yakitKucuk, sinif);
   const kodListesi = kodSatirlari.map(s => s.split(":")[0].replace("• ", "").trim());
   const serbestMetin = notMetni + " " + kosul;
 
-  const evSonuc = (arizaSekmesi && yakit === "Elektrikli") ? evAnaliz({ metin: serbestMetin, model: modelHam, lambalar: seciliLambalar, kodlar: kodListesi }) : null;
-  const sanzSonuc = (arizaSekmesi && yakit !== "Elektrikli") ? sanzimanAnaliz({ secim: sanzimanSecim, sinif, model: modelHam, metin: serbestMetin, kodlar: kodListesi }) : null;
+  const motoSinif = sinif === "Motosiklet";
+  const motorHacmi = motoSinif ? document.getElementById("motorHacmi").value : "";
+  const motoSonuc = (arizaSekmesi && motoSinif) ? motoAnaliz({ metin: serbestMetin, model: modelHam, yakit, secim: sanzimanSecim, lambalar: seciliLambalar, kodlar: kodListesi }) : null;
+  const evSonuc = (arizaSekmesi && yakit === "Elektrikli" && !motoSinif) ? evAnaliz({ metin: serbestMetin, model: modelHam, lambalar: seciliLambalar, kodlar: kodListesi }) : null;
+  const sanzSonuc = (arizaSekmesi && yakit !== "Elektrikli" && !motoSinif) ? sanzimanAnaliz({ secim: sanzimanSecim, sinif, model: modelHam, metin: serbestMetin, kodlar: kodListesi }) : null;
   const sanzGoster = !!(sanzSonuc && sanzimanAnalizGerekli(sanzSonuc));
 
   const ekler = [];
-  [].concat(evSonuc ? evSonuc.sorunlar : [], sanzGoster ? sanzSonuc.sorunlar : []).forEach(s => {
-    if (s.a === "stop") ekler.push({ seviye: "stop", mesaj: s.baslik.toUpperCase() + "! " + s.y[0] + "." });
+  [].concat(evSonuc ? evSonuc.sorunlar : [], sanzGoster ? sanzSonuc.sorunlar : [], motoSonuc ? motoSonuc.sorunlar : []).forEach(s => {
+    if (s.a === "stop") ekler.push({ seviye: "stop", mesaj: s.baslik.toLocaleUpperCase("tr") + "! " + s.y[0] + "." });
     else if (s.a === "dikkat") ekler.push({ seviye: "dikkat" });
   });
   const { seviye, mesaj } = aciliyetHesapla(seciliLambalar, kodListesi, notMetni, kosul, ekler);
@@ -1880,6 +1975,7 @@ async function degerlendir() {
   }
   const meta = [yil + " " + model];
   if (sinif) meta.push(sinif);
+  if (motorHacmi) meta.push(motorHacmi === "1000+" ? "1000 cc üzeri" : motorHacmi);
   if (yakit) meta.push(yakit);
   if (sanzimanSecim && sanzimanSecim !== "bilmiyorum") {
     const o = document.querySelector('#sanzimanTipi option[value="' + sanzimanSecim + '"]');
@@ -1923,6 +2019,9 @@ async function degerlendir() {
     const evH = evAnalizHtml(evSonuc);
     if (evH) bulgu += `<details class="acilir" open><summary>Elektrikli araç bilgi tabanı: eşleşen sorunlar</summary><div class="acilir-ic">${evH}</div></details>`;
   }
+  if (motoSonuc && motoAnalizGerekli(motoSonuc)) {
+    bulgu += `<details class="acilir" open><summary>Motosiklet bilgi tabanı: eşleşen sorunlar</summary><div class="acilir-ic">${motoAnalizHtml(motoSonuc)}</div></details>`;
+  }
   if (sanzGoster) {
     bulgu += `<details class="acilir" open><summary>Otomatik şanzıman bilgi tabanı: eşleşen sorunlar</summary><div class="acilir-ic">${sanzimanAnalizHtml(sanzSonuc)}</div></details>`;
   }
@@ -1962,7 +2061,7 @@ async function degerlendir() {
   /* ---- Yapay zeka istemi: yazılan şikâyet odak; yerel bulgular yalnızca ipucu ---- */
   const sanzAd = sanzimanSecim && sanzimanSecim !== "bilmiyorum" ? (document.querySelector('#sanzimanTipi option[value="' + sanzimanSecim + '"]') || {}).textContent : "";
   const satirlar = [];
-  satirlar.push(`ARAÇ: ${yil} ${model} | Sınıf: ${sinif} | Yakıt: ${yakit || "belirtilmedi"} | Şanzıman: ${sanzAd || (yakit === "Elektrikli" ? "tek kademeli redüktör" : "belirtilmedi")}` + (isNaN(sicaklik) ? "" : ` | Ortam: ${sicaklik}°C`));
+  satirlar.push(`ARAÇ: ${yil} ${model} | Sınıf: ${sinif} | Yakıt: ${yakit || "belirtilmedi"} | ${motoSinif ? "Vites" : "Şanzıman"}: ${sanzAd || (yakit === "Elektrikli" ? "tek kademeli redüktör" : "belirtilmedi")}` + (isNaN(sicaklik) ? "" : ` | Ortam: ${sicaklik}°C`) + (motoSinif ? ` | Motor hacmi: ${motorHacmi ? (motorHacmi === "1000+" ? "1000 cc üzeri (kapsam dışı olabilir)" : motorHacmi) : "belirtilmedi"}` : ""));
   satirlar.push(arizaSekmesi ? `ODAK (kullanıcının yazdığı şikâyet): "${notMetni || "yazılmadı"}"` : `KAPORTA / HASAR TALEBİ: "${notMetni || "yazılmadı"}"`);
   if (kosul) satirlar.push(`Ne zaman oluyor: ${kosul}`);
   if (sure) satirlar.push(`Ne zamandan beri: ${sure}`);
@@ -1971,6 +2070,7 @@ async function degerlendir() {
   const ipucu = [];
   if (evSonuc) { const t = evAnalizMetni(evSonuc); if (t) ipucu.push(t); }
   if (sanzGoster) { const t = sanzimanAnalizMetni(sanzSonuc); if (t) ipucu.push(t); }
+  if (motoSonuc && motoAnalizGerekli(motoSonuc)) { const t = motoAnalizMetni(motoSonuc); if (t) ipucu.push(t); }
   if (kronikler.length) ipucu.push(kronikler.map(k => "- Bilinen kronik sorun: " + yakitaGoreMetin(k.sorun, yakitProfili(yakit))).join("\n"));
   if (ipucu.length) satirlar.push("YEREL ÖN BULGULAR (doğrulanmamış ipuçları):\n" + ipucu.join("\n"));
   if (medyaPaket.aciklama) satirlar.push("EKLER: " + medyaPaket.aciklama + " Ekteki görsel/sesi şikâyetle birlikte yorumla.");
@@ -2005,6 +2105,7 @@ function yeniSorgulama() {
   document.getElementById("aracSinif").value = "";
   document.getElementById("yakitTipi").value = "";
   document.getElementById("sanzimanTipi").value = "";
+  document.getElementById("motorHacmi").value = "";
   document.getElementById("arizaKosul").value = "";
   document.getElementById("arizaSure").value = "";
   document.getElementById("kaportaHassasiyet").value = "";
@@ -2105,7 +2206,7 @@ function aracHapGuncelle() {
   var v = function (id) { var e = document.getElementById(id); return e ? e.value : ""; };
   var sinif = v("aracSinif"), marka = v("aracMarka"), model = v("aracModelSec") || v("aracModelElle"), yakit = v("yakitTipi"), yil = v("aracYil");
   var baslik = (marka + " " + model).trim() || sinif || "Araç seçin";
-  var alt = [sinif && (marka || model) ? sinif : "", yakit, yil].filter(Boolean).join(" · ") || "Sınıf · yakıt · yıl";
+  var alt = [sinif && (marka || model) ? sinif : "", v("motorHacmi") && v("motorHacmi") !== "1000+" ? v("motorHacmi") : (v("motorHacmi") ? "1000+ cc" : ""), yakit, yil].filter(Boolean).join(" · ") || "Sınıf · yakıt · yıl";
   document.getElementById("hapBaslik").textContent = baslik;
   document.getElementById("hapAlt").textContent = alt;
   var hazir = !!(sinif && yil);
