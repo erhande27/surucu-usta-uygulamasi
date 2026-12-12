@@ -173,6 +173,42 @@ const OBD_BLE_SERVISLERI = [0xFFF0, 0xFFE0, 0x18F0, "e7810a71-73ae-499d-8c15-faa
 
 function obdDesteklenir() { return typeof navigator !== "undefined" && !!navigator.bluetooth; }
 
+/* ---------- J1939 (kamyon / çekici / otobüs): DM1 = aktif arıza mesajı ---------- */
+/* ELM327 ATDM1 çıktısı satırları: "18FECA00 04 FF 9A 0C 04 01 FF FF" (başlıklı) veya yalnızca veri baytları.
+   Veri: bayt0-1 lamba durumu, sonrası 4'er baytlık DTC: SPN(19 bit) + FMI(5 bit) + oluşma sayısı. */
+function j1939Dm1Cozumle(ham) {
+  const dtcler = [];
+  const lamba = { mil: false, kirmizi: false, sari: false, koruma: false };
+  let dm1Goruldu = false;
+  String(ham).replace(/\r/g, "\n").split("\n").forEach(satir => {
+    let t = satir.replace(/>/g, "").trim().toUpperCase();
+    if (!t || /^(OK|SEARCHING|BUS INIT|STOPPED|NO DATA|\?|ELM|AT)/.test(t)) return;
+    let parcalar = t.split(/\s+/).filter(Boolean);
+    if (parcalar[0] && parcalar[0].length >= 6 && /^[0-9A-F]+$/.test(parcalar[0]) && parcalar[0].length !== 2) {
+      if (!/FECA/.test(parcalar[0])) return;               // yalnızca DM1 (PGN FECA)
+      parcalar = parcalar.slice(1);
+    }
+    const b = parcalar.filter(x => /^[0-9A-F]{2}$/.test(x)).map(x => parseInt(x, 16));
+    if (b.length < 2) return;
+    dm1Goruldu = true;
+    const l = b[0];
+    if (((l >> 6) & 3) === 1) lamba.mil = true;
+    if (((l >> 4) & 3) === 1) lamba.kirmizi = true;
+    if (((l >> 2) & 3) === 1) lamba.sari = true;
+    if ((l & 3) === 1) lamba.koruma = true;
+    for (let i = 2; i + 3 < b.length; i += 4) {
+      const spn = b[i] | (b[i + 1] << 8) | (((b[i + 2] >> 5) & 7) << 16);
+      const fmi = b[i + 2] & 31;
+      const sayi = b[i + 3] & 127;
+      if (b[i] === 255 && b[i + 1] === 255 && b[i + 2] === 255 && b[i + 3] === 255) continue;   // dolgu
+      if (spn === 0 && fmi === 0) continue;
+      if (spn >= 0x7FFFF) continue;                                  // "kullanılamaz" değeri
+      if (!dtcler.some(x => x.spn === spn && x.fmi === fmi)) dtcler.push({ spn, fmi, sayi });
+    }
+  });
+  return { dtcler, lamba, goruldu: dm1Goruldu };
+}
+
 class ElmBaglanti {
   constructor() { this.tampon = ""; this.bekleyen = null; this.yaz = null; this.cihaz = null; this.noWR = false; }
   async baglan() {
@@ -211,7 +247,50 @@ class ElmBaglanti {
       } catch (e) { clearTimeout(sure); this.bekleyen = null; red(e); }
     });
   }
+  /* İzleme komutu (ATDM1 gibi): ms boyunca dinler, sonra herhangi bir karakterle durdurur ve çıktıyı döndürür. */
+  dinle(komut, ms) {
+    return new Promise(async (coz, red) => {
+      this.tampon = "";
+      try {
+        await this._yaz(komut + "\r");
+        setTimeout(async () => {
+          try {
+            this.bekleyen = (t) => coz(t);
+            await this._yaz("\r");
+            setTimeout(() => { if (this.bekleyen) { this.bekleyen = null; coz(this.tampon); } }, 3000);
+          } catch (e) { red(e); }
+        }, ms);
+      } catch (e) { red(e); }
+    });
+  }
+  async _yaz(metin) {
+    const veri = new TextEncoder().encode(metin);
+    for (let i = 0; i < veri.length; i += 20) {
+      const parca = veri.slice(i, i + 20);
+      if (this.noWR) await this.yaz.writeValueWithoutResponse(parca); else await this.yaz.writeValue(parca);
+    }
+  }
   kapat() { try { if (this.cihaz && this.cihaz.gatt.connected) this.cihaz.gatt.disconnect(); } catch (e) { /* yoksay */ } }
+}
+
+/* Ağır vasıta (J1939) okuma senaryosu: yalnızca aktif arıza mesajı (DM1) dinlenir. */
+async function obdOkuAgir(durum) {
+  const bag = new ElmBaglanti();
+  const sonuc = { kodlar: [], bekleyen: [], kalici: [], canli: [], vin: "", protokol: "J1939", j1939: [], lamba: null };
+  try {
+    durum("Adaptör seçiliyor…");
+    await bag.baglan();
+    durum("Adaptör J1939 için hazırlanıyor…");
+    await bag.gonder("ATZ", 4000).catch(() => {});
+    for (const k of ["ATE0", "ATL0", "ATS0", "ATH1", "ATSPA"]) await bag.gonder(k, 3000);
+    durum("Aktif arıza mesajları dinleniyor (kontak açık, motor çalışır veya kontak ON)…");
+    const ham = await bag.dinle("ATDM1", 5000);
+    const r = j1939Dm1Cozumle(ham);
+    if (!r.goruldu) throw new Error("J1939 arıza mesajı alınmadı. Adaptör J1939 ve 24 V desteklemiyor olabilir; kablo/soketi ve kontağı kontrol edin.");
+    sonuc.j1939 = r.dtcler;
+    sonuc.lamba = r.lamba;
+    return sonuc;
+  } finally { bag.kapat(); }
 }
 
 /* Okuma senaryosu. durum(metin) ilerleme bildirir. Yalnızca 01/03/07/09/0A servisleri kullanılır; kod silme (04) gönderilmez. */
@@ -250,6 +329,9 @@ async function obdOku(durum) {
 
 function obdSonucMetni(s) {
   const p = [];
+  if (s.j1939 && s.j1939.length) p.push("Aktif J1939 arızaları (DM1): " + s.j1939.map(x => "SPN " + x.spn + " FMI " + x.fmi + " (" + x.sayi + " kez)").join("; "));
+  if (s.j1939 && !s.j1939.length && s.protokol === "J1939") p.push("J1939 DM1: aktif arıza bildirilmedi");
+  if (s.lamba) { const l = []; if (s.lamba.kirmizi) l.push("KIRMIZI STOP lambası"); if (s.lamba.sari) l.push("sarı uyarı lambası"); if (s.lamba.mil) l.push("MIL (arıza) lambası"); if (s.lamba.koruma) l.push("koruma lambası"); p.push("Araç lambaları (araçtan okundu): " + (l.join(", ") || "yanan lamba yok")); }
   if (s.kodlar.length) p.push("Kayıtlı arıza kodları: " + s.kodlar.join(", "));
   if (s.bekleyen.length) p.push("Bekleyen kodlar: " + s.bekleyen.join(", "));
   if (s.kalici.length) p.push("Kalıcı kodlar: " + s.kalici.join(", "));
